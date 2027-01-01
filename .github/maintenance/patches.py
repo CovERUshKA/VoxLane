@@ -84,24 +84,56 @@ def patch(before, after, package):
     return new[1].decode()
 
 
-def green(api, head, required):
-    result = api(f"/commits/{head}/check-runs?filter=all&per_page=100")
+def checks(api, revision):
+    result = api(f"/commits/{revision}/check-runs?filter=all&per_page=100")
     runs = result["check_runs"]
-    require(result["total_count"] == len(runs), "partial check results")
+    require(result["total_count"] == len(runs) and all(r["head_sha"] == revision for r in runs),
+            "partial or unrelated check results")
+    return runs
+
+
+def action(run):
+    return run["app"]["slug"] == "github-actions" and run["app"]["id"] == 15368
+
+
+def green(api, base, head, required):
+    analyses = {job for job in required if job.startswith("Analyze (")}
     jobs = set()
-    for run in runs:
-        require(run["head_sha"] == head and run["status"] == "completed", "checks not complete")
+    deferred = False
+    for run in checks(api, head):
+        require(run["status"] == "completed", "checks not complete")
         app, name = run["app"], run["name"]
-        actions = app["slug"] == "github-actions" and app["id"] == 15368
-        # GitHub's default CodeQL workflow skips this setup job for normal PRs.
-        if actions and name == "Adjust Configuration" and run["conclusion"] == "skipped":
+        if action(run) and name == "Adjust Configuration" and run["conclusion"] == "skipped":
+            continue
+        if name == "CodeQL" and app["slug"] == "github-advanced-security" and app["id"] == 57789:
+            # GitHub's default setup can omit every PR analysis for Dependabot.
+            # Only the explicit missing-configuration result qualifies for the
+            # identical-source baseline rule below. Other neutral results block.
+            if run["conclusion"] == "neutral":
+                require(run["output"]["title"] == f"{len(analyses)} configurations not found",
+                        "unrecognized CodeQL result")
+                deferred = True
+            else:
+                require(run["conclusion"] == "success", "CodeQL did not pass")
             continue
         require(run["conclusion"] == "success", "checks not green")
-        if app["slug"] == "github-code-scanning" and name == "CodeQL":
-            continue  # Optional aggregate, never a substitute for individual analyses.
-        require(actions and name in required | {"Adjust Configuration", "Analyze (python)"}, "unknown check")
+        require(action(run) and name in required | {"Adjust Configuration", "Analyze (python)"}, "unknown check")
         jobs.add(name)
-    require(required <= jobs, "missing CI or CodeQL")
+    require(required - analyses <= jobs, "missing build, audit or dependency review")
+    if deferred:
+        # evaluate() has already proved all code and workflows are byte-identical.
+        # Only the parent commit's package patch digit differs. Never inherit
+        # dependency or build results. Reject partial PR or baseline scans.
+        require(not jobs.intersection(analyses), "incomplete PR analysis")
+        verified = set()
+        for run in checks(api, base):
+            if run["name"].startswith("Analyze ("):
+                require(action(run) and run["status"] == "completed" and run["conclusion"] == "success",
+                        "base CodeQL did not pass")
+                verified.add(run["name"])
+        require(analyses <= verified, "missing base CodeQL analyses")
+    else:
+        require(analyses <= jobs, "missing CodeQL analyses")
     combined = api(f"/commits/{head}/status?per_page=100")
     statuses = combined["statuses"]
     require(combined["sha"] == head and combined["total_count"] == len(statuses) and
@@ -141,7 +173,7 @@ def evaluate(api, repo, repo_id, base, number, merge, now):
     proposed, after = project(api, head, path)
     require(prior == proposed, "another path changed")
     version = patch(before, after, package)
-    green(api, head, jobs)
+    green(api, base, head, jobs)
     reviews = api(url + "/reviews?per_page=100")
     require(all(r["state"] in {"APPROVED", "COMMENTED", "DISMISSED"} for r in reviews), "review veto")
     require(api("/git/ref/heads/main")["object"]["sha"] == base and read_pr() == head, "PR or main changed")

@@ -24,7 +24,7 @@ def fixture(repo):
     checks = [dict(name=name, head_sha=HEAD, status="completed", conclusion="success",
                    app=dict(slug="github-actions", id=15368)) for name in sorted(jobs)]
     checks.append(dict(checks[0], name="Adjust Configuration", conclusion="skipped"))
-    checks.append(dict(checks[0], app={"slug": "github-code-scanning"}, name="CodeQL"))
+    checks.append(dict(checks[0], app={"slug": "github-advanced-security", "id": 57789}, name="CodeQL"))
     data = {
         "/pulls?state=open&base=main&per_page=100": [dict(number=4, user=BOT)],
         "/pulls/4": pr,
@@ -122,6 +122,32 @@ class Policy(unittest.TestCase):
                 with self.subTest(repo=repo, missing=name), self.assertRaises(p.Skip):
                     self.evaluate()
         self.assertFalse(self.writes)
+
+    def test_dependabot_codeql_baseline(self):
+        for repo, (_, _, required) in p.POLICIES.items():
+            self.repo, self.data, self.writes = repo, fixture(repo), []
+            head = self.data[CHECKS]
+            old = head["check_runs"]
+            base = [dict(c, head_sha=BASE) for c in old if c["name"].startswith("Analyze (")]
+            self.data[CHECKS.replace(HEAD, BASE)] = dict(check_runs=base, total_count=len(base))
+            active = [c for c in old if not c["name"].startswith("Analyze (")]
+            active[-1].update(conclusion="neutral", output={"title": f"{len(base)} configurations not found"})
+            head.update(check_runs=active, total_count=len(active))
+            self.evaluate()
+            self.assertEqual(len(self.writes), 1)
+            self.writes.clear()
+            for item, key, bad in [
+                (base[0], "conclusion", "failure"), (base[0], "head_sha", HEAD),
+                (base[0], "name", "Analyze (other)"), (base[0], "status", "queued"),
+                (base[0]["app"], "id", 1), (active[-1]["app"], "id", 1),
+                (active[-1]["output"], "title", "Analysis incomplete"),
+                (active[0], "conclusion", "failure"),
+            ]:
+                previous, item[key] = item[key], bad
+                with self.assertRaises(p.Skip):
+                    self.evaluate()
+                item[key] = previous
+            self.assertFalse(self.writes)
 
     def test_exact_bytes(self):
         old = b'  <PackageReference Include="QRCoder" Version="1.10.1" />\n'
