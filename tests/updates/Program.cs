@@ -46,6 +46,7 @@ static class Program
         internal const string Api = "https://api.github.com/repos/CovERUshKA/VoxLane/releases/latest";
         internal const string Prefix = "https://github.com/CovERUshKA/VoxLane/releases/download/";
         internal const string Sums = "SHA256SUMS.txt";
+        const string ManualInstaller = "VoxLane-Setup.exe";
         internal const string Cdn = "https://release-assets.githubusercontent.com/asset?temporary=signature";
         internal byte[] FileBytes = "not a binary"u8.ToArray();
         internal string Tag = "v1.2.3";
@@ -69,13 +70,17 @@ static class Program
             var url = request.RequestUri!.AbsoluteUri;
             Calls.Add(url);
             string hash = Hash(FileBytes);
-            var sums = Encoding.UTF8.GetBytes(Manifest ?? "\ufeff" + hash.ToUpperInvariant() + "  *" + FileName + "\r\n");
+            string installerHash = Hash("manual installer"u8.ToArray());
+            var sums = Encoding.UTF8.GetBytes(Manifest ?? $"\ufeff{installerHash}  {ManualInstaller}\r\n" +
+                hash.ToUpperInvariant() + "  *" + FileName + "\r\n");
             if (url == Api)
             {
                 if (ApiRedirect) return Task.FromResult(Move(Cdn));
                 var asset = new { name = FileName, size = FileSize ?? FileBytes.LongLength, state = State,
                     digest = AssetDigest ?? "sha256:" + hash, browser_download_url = FileUrl ?? Url(FileName) };
-                List<object> assets = [asset, new { name = Sums, size = sums.Length, state = "uploaded",
+                List<object> assets = [new { name = ManualInstaller, size = 16, state = "uploaded",
+                    digest = "sha256:" + installerHash, browser_download_url = Url(ManualInstaller) },
+                    asset, new { name = Sums, size = sums.Length, state = "uploaded",
                     digest = SumsDigest ?? "sha256:" + Hash(sums), browser_download_url = Url(Sums) }];
                 if (Duplicate) assets.Add(asset);
                 string json = JsonSerializer.Serialize(new { tag_name = Tag, draft = Draft, prerelease = Preview, assets });
@@ -104,6 +109,12 @@ static class Program
               portable.Sha256 == Hash(valid.FileBytes) && valid.Calls.Count == 3, "Portable with signed CDN");
         var msi = await Query(new Mock { FileName = UpdateFeed.Setup, Tag = "2.1.0" }, true);
         Check(msi?.FileName == UpdateFeed.Setup, "MSI mode");
+        foreach (bool legacy in new[] { false, true })
+        {
+            string expected = legacy ? "VoxLane-Setup.msi" : "VoxLane.exe";
+            var next = await Query(new Mock { Tag = "v1.3.1", FileName = expected }, legacy, new Version(1, 3, 0));
+            Check(next?.FileName == expected, "1.3.0 to 1.3.1 selects the original update asset");
+        }
         Check(await Query(new Mock { Draft = true }) == null, "Draft");
         Check(await Query(new Mock { Preview = true }) == null, "Preview");
         Check(await Query(new Mock(), false, new Version(1, 2, 3)) == null, "Same release");
@@ -145,6 +156,16 @@ static class Program
         RejectSync<InvalidDataException>(() => UpdateInstaller.Finish([UpdateInstaller.Switch, path]));
         Check(!UpdateInstaller.Published, "No test runner installs");
         var job = new UpdateInstaller(Path.Combine(directory, "copy.exe"), Guid.NewGuid().ToString("N"));
+        foreach (var name in new[] { "VoxLane Desktop", "Мои игры & Audio" })
+        {
+            string folder = Path.Combine(directory, "Programs", name);
+            var installed = new UpdateInstaller(Path.Combine(folder, "VoxLane.exe"), Guid.NewGuid().ToString("N"));
+            Check(!installed.IsMsi && Path.GetDirectoryName(installed.Staged) == folder &&
+                  Path.GetDirectoryName(installed.Backup) == folder, "Inno updates stay in the selected folder");
+            installed.ValidateOffer(portable!);
+            RejectSync<InvalidDataException>(() => installed.ValidateOffer(msi!));
+            RejectSync<InvalidDataException>(() => installed.ValidateOffer(portable! with { FileName = "VoxLane-Setup.exe" }));
+        }
         job.Discard();
         job.Discard();
         RejectSync<InvalidOperationException>(() => job.Start(offer));
@@ -155,7 +176,12 @@ static class Program
 
     static async Task PackageTests(string directory, string exe, string msi, Version version)
     {
-        string target = Path.Combine(directory, "portable.exe");
+        // The per-user installer puts the identical standalone EXE in a chosen directory.
+        // Simulate that layout and ensure replacement and rollback preserve its siblings.
+        var folder = Directory.CreateDirectory(Path.Combine(directory, "Programs", "Мои игры & Audio", "VoxLane Desktop"));
+        string target = Path.Combine(folder.FullName, "VoxLane.exe");
+        string sibling = Path.Combine(folder.FullName, "unins000.dat");
+        File.WriteAllText(sibling, "sentinel");
         var job = new UpdateInstaller(target, Guid.NewGuid().ToString("N"));
         byte[] original = "local test sentinel, not executable"u8.ToArray();
         File.WriteAllBytes(target, original);
@@ -188,6 +214,7 @@ static class Program
         using (var alter = File.OpenWrite(job.Staged)) alter.WriteByte(0);
         RejectSync<InvalidDataException>(() => job.Apply(offer));
         Check(File.ReadAllBytes(target).SequenceEqual(original), "No overwrite after tampering");
+        Check(File.ReadAllText(sibling) == "sentinel", "Installer metadata preserved");
         job.Discard();
         Console.WriteLine("EXE verified, portable replace, busy-file refusal, tamper rejection and rollback passed.");
 

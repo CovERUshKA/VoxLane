@@ -1,5 +1,11 @@
 # Releases
 
+## 1.3.1
+
+- Install VoxLane with the standard Inno Setup wizard in ten languages. Choose a local folder, get a Start menu shortcut and optionally add a desktop shortcut.
+- Keep the selected folder when updating from the app. The portable download and in-app updates for existing MSI installations remain available.
+- The Android version number matches the desktop release. Android functionality is unchanged from 1.3.0.
+
 ## 1.3.0
 
 - Start VoxLane at Windows sign-in, keep it in the notification area and restore the same window from the tray or Start menu. Both settings are optional.

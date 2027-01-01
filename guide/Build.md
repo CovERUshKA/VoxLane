@@ -1,6 +1,6 @@
 # Build VoxLane from source
 
-Build the Android APK first. The Windows application embeds that exact APK and the native MixDeck microphone effect. Build the Windows executable next, then package the standalone executable as an optional per-user MSI. The [SharedMic SDK](../SDK/README.md) can be built independently.
+Build the Android APK first. The Windows application embeds that exact APK and the native MixDeck microphone effect. Build the Windows executable next, then package the standalone executable with Inno Setup. The [SharedMic SDK](../SDK/README.md) can be built independently.
 
 Use a clean checkout. Run commands from the repository root in PowerShell 7.4 or newer unless the block names a different shell. A first build needs access to Android SDK packages, Maven Central and NuGet.
 
@@ -11,7 +11,7 @@ Use a clean checkout. Run commands from the repository root in PowerShell 7.4 or
 | Android | JDK 17, Android SDK command-line tools, platform 36 or 36.1, Build Tools 36.0.0 |
 | Native audio | Windows x64, Visual Studio 2022 Desktop development with C++, MSVC x64 and Windows SDK 10.0.26100.0 |
 | Windows app and SDK | Windows x64 and .NET 10 SDK with Windows desktop support |
-| Installer | Windows Installer COM, `makecab.exe` and `expand.exe` from Windows |
+| Installer | [Inno Setup 6.7.4](https://jrsoftware.org/inno-setup/downloads) for the wizard, Windows Installer COM, `makecab.exe` and `expand.exe` for legacy MSI updates |
 | Integration tests | JDK 17 and Windows Python 3.10+ on `PATH` |
 
 Check `dotnet --version`, `java -version`, `javac -version` and `python --version`. The [CI workflow](../.github/workflows/build.yml) uses Ubuntu for Android and Windows Server 2025 for the remaining jobs.
@@ -62,7 +62,9 @@ The native smoke test runs against synthetic audio. Building and testing does no
 
 ## 3. Optional per-user installer
 
-The installer script takes the standalone executable. Keep the product version aligned with `VoxLane/VoxLane.csproj`.
+Run `./Build-Setup.ps1` to create `artifacts/VoxLane-Setup.exe`. Pass `-Compiler` with the full path to `ISCC.exe` if installed elsewhere. The script reads the version from the standalone application. The standard Inno Setup wizard lets each user select a local folder and optionally create a desktop shortcut. It adds a Start menu shortcut and a Windows uninstall entry. In-app updates replace the executable in place. The wizard uses the bundled translations and [Zhenghan Yang’s Simplified Chinese translation](https://github.com/jrsoftware/issrc/blob/09c2c0484f1622b2065786fcab5d7f167dc7c86a/Files/Languages/ChineseSimplified.isl) under the [Inno Setup license](../installer/Inno-LICENSE.txt).
+
+Build the legacy MSI for in-app updates of existing MSI installations only. Keep the product version aligned with `VoxLane/VoxLane.csproj`.
 
 ```powershell
 $project = [xml](Get-Content -LiteralPath VoxLane/VoxLane.csproj -Raw)
@@ -131,7 +133,7 @@ Copy-Item -LiteralPath artifacts/sdk/dist -Destination artifacts/sdk-source/dist
 
 ## CI artifacts
 
-The workflow checks the APK digest before embedding it. It runs the native and managed tests, publishes both Windows variants, verifies the installer and packages the SDK. The download contains the standalone `VoxLane.exe`, `VoxLane-Setup.msi`, `VoxLane.apk`, `SharedMic-SDK.zip`, the versioned NuGet package, third-party notices and `SHA256SUMS.txt`.
+The workflow checks the APK digest before embedding it. It runs the native and managed tests, publishes both Windows variants, checks installation and removal in a temporary directory on a disposable runner and packages the SDK. The download contains the standalone `VoxLane.exe`, `VoxLane-Setup.exe`, `VoxLane-Setup.msi`, `VoxLane.apk`, `SharedMic-SDK.zip`, the versioned NuGet package, third-party notices and `SHA256SUMS.txt`.
 
 **CI uses a fresh, disposable Android signing key on every run.** Both the downloaded APK and the APK inside the Windows application are test builds. The workflow does not publish a release or upload signing credentials. For an update, rebuild with the maintained signing key and regenerate the Windows packages and checksums from that APK.
 

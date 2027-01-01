@@ -165,15 +165,33 @@ jobs:
             }
           }
 
-      - name: Package the standalone app and verify its embedded installer payload
+      - name: Get the pinned Inno Setup compiler
+        run: |
+          $file = "$env:RUNNER_TEMP\innosetup-6.7.4.exe"
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $file
+          if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne 'A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C') {
+            throw 'Unexpected Inno Setup download.'
+          }
+          $dir = "$env:RUNNER_TEMP\inno"
+          $options = @('/PORTABLE=1','/CURRENTUSER','/NOICONS','/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES','/TASKS=""',('/DIR="' + $dir + '"'))
+          $proc = Start-Process -FilePath $file -ArgumentList $options -WindowStyle Hidden -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw 'Inno Setup compiler unavailable.' }
+
+      - name: Package the Windows wizard and legacy MSI, then verify both update paths
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           New-Item -ItemType Directory -Path artifacts/download | Out-Null
           Copy-Item -LiteralPath 'artifacts/standalone/VoxLane.exe','VoxLane.apk' -Destination artifacts/download
           $project = [xml](Get-Content -LiteralPath VoxLane/VoxLane.csproj -Raw)
           $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+          ./Build-Setup.ps1 -Compiler "$env:RUNNER_TEMP/inno/ISCC.exe" -Exe "$PWD/artifacts/download/VoxLane.exe" -OutFolder "$PWD/artifacts/download"
           ./Build-Installer.ps1 -App VoxLane -Version $version -Exe "$PWD/artifacts/download/VoxLane.exe" -OutFile "$PWD/artifacts/download/VoxLane-Setup.msi"
           dotnet run --project tests/updates/Updates.csproj -c Release -- "$PWD/artifacts/download/VoxLane.exe" "$PWD/artifacts/download/VoxLane-Setup.msi" $version
+
+      - name: Install to a custom folder and test the uninstaller
+        env:
+          INSTALLER_RUNNER: ${{ runner.environment }}
+        run: ./tests/Installer.ps1
 
       - name: Pack the SDK with source, samples, XML documentation and NuGet package
         run: |
@@ -201,7 +219,7 @@ jobs:
             } | Set-Content -LiteralPath $notices -Encoding utf8
           }
           $items = @(Get-ChildItem -LiteralPath $folder -File | Sort-Object Name)
-          if ($items.Count -ne 6 -or ($items | Where-Object Length -eq 0)) { throw 'Incomplete artifact set.' }
+          if ($items.Count -ne 7 -or ($items | Where-Object Length -eq 0)) { throw 'Incomplete artifact set.' }
           $items | ForEach-Object {
             $sha = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
             '{0}  {1}' -f $sha.ToLowerInvariant(), $_.Name
