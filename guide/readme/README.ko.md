@@ -16,11 +16,13 @@ Windows 앱, Android 앱, 웹사이트는 시스템 언어를 따릅니다. 한�
 
 | 대상 | 파일 |
 | --- | --- |
-| Windows 10/11 x64 | [현재 사용자용 설치 프로그램](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) 또는 [무설치 EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)를 선택하세요. 둘 다 .NET, Android 설치용 APK, 마이크 오디오 효과를 포함합니다. |
+| Windows 10/11 x64 | [설치 파일 (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) 또는 [무설치 버전 (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)를 선택하세요. 둘 다 .NET, Android 설치용 APK, 마이크 오디오 효과를 포함합니다. |
 | Android 8 이상 | [APK 다운로드](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | 개발자 | [SharedMic SDK 및 예제](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Windows용 파일에는 디지털 서명이 없습니다. 내려받은 파일의 SHA-256을 [릴리스 체크섬 목록](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)과 대조하세요. 업데이트할 때는 기존과 같은 배포 형식을 사용하세요. CI에서 자동으로 빌드한 Android 앱은 임시 키로 서명됩니다.
+**Windows 설치**　`VoxLane-Setup.exe`를 실행하고 설치 폴더를 선택한 후 마법사의 안내를 따르세요. 무설치 버전은 `VoxLane.exe`를 바로 실행하세요.
+
+Windows용 파일에는 디지털 서명이 없습니다. PowerShell에서 `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` 명령으로 확인한 SHA-256을 [릴리스 체크섬 목록](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)과 대조하세요. MSI로 VoxLane을 설치했다면 앱에서 업데이트하세요. CI에서 자동으로 빌드한 Android 앱은 임시 키로 서명됩니다.
 
 ## 버전 1.1부터 앱 업데이트하기
 

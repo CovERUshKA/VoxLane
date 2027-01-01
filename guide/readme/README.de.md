@@ -16,11 +16,13 @@ Die Windows-App, die Android-App und die Website übernehmen die Systemsprache. 
 
 | Gerät | Passender Download |
 | --- | --- |
-| Windows 10 oder 11, x64 | [Installationspaket für das eigene Benutzerkonto](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) oder [portable EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Beide enthalten .NET, die Android-Installationsdatei und den Mikrofoneffekt. |
+| Windows 10 oder 11, x64 | [Setup (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) oder [portable Version (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Beide enthalten .NET, die Android-Installationsdatei und den Mikrofoneffekt. |
 | Android ab Version 8 | [APK herunterladen](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Für Entwickler | [SharedMic SDK mit Beispielen](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Die Windows-Dateien sind nicht digital signiert. Vergleichen Sie den SHA-256-Wert der heruntergeladenen Datei mit den [Prüfsummen der Veröffentlichung](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Bleiben Sie bei Updates beim bisherigen Installationsweg. Für Android-Testversionen aus der automatischen Build-Pipeline wird jeweils ein temporärer Signaturschlüssel verwendet.
+**Windows-Installation.** Starten Sie `VoxLane-Setup.exe`, wählen Sie den Installationsordner und folgen Sie dem Assistenten. Für die portable Version starten Sie `VoxLane.exe` direkt.
+
+Die Windows-Dateien sind nicht digital signiert. Vergleichen Sie den SHA-256-Wert des PowerShell-Befehls `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` mit den [Prüfsummen der Veröffentlichung](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Wenn Sie VoxLane per MSI installiert haben, nutzen Sie die Updatefunktion der App. Für Android-Testversionen aus der automatischen Build-Pipeline wird jeweils ein temporärer Signaturschlüssel verwendet.
 
 ## Updates ab Version 1.1
 

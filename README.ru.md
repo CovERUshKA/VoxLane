@@ -12,15 +12,16 @@
 
 ## Установка
 
-- **Windows 10 или 11, x64.** Скачайте [установщик](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) или [переносимый EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Для запуска хватает одного из этих файлов. Оба содержат .NET, APK и эффект для микрофона.
+- **Windows 10 или 11, x64.** Скачайте [установщик (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) или [переносимую версию (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Для запуска хватает одного из этих файлов. Оба содержат .NET, APK и эффект для микрофона.
 - **Android 8 и новее.** Установите [VoxLane.apk](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk). Если Android запрашивает разрешение на установку из выбранного источника, его можно отключить сразу после установки.
-- Windows-файлы без цифровой подписи. Для проверки загрузки сравните результат `Get-FileHash .\VoxLane-Setup.msi` с [SHA256SUMS.txt](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Для обновления установленной версии используйте новый MSI.
+- **Установка на ПК.** Запустите `VoxLane-Setup.exe`, выберите папку и следуйте инструкциям мастера. Для переносимой версии просто запустите `VoxLane.exe`.
+- Windows-файлы без цифровой подписи. Для проверки загрузки сравните результат `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` с [SHA256SUMS.txt](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Если вы установили VoxLane через MSI, обновляйте программу из самого приложения.
 
 ## Обновления из приложения
 
 Если у вас версия 1.0, один раз установите текущую версию на оба устройства по ссылкам выше. Начиная с 1.1 приложения проверяют стабильные релизы на GitHub примерно через 15 секунд после запуска и затем каждые 6 часов, пока открыты. Для ручной проверки или отключения автопроверки нажмите [«Обновления» на ПК](guide/images/updates-ru.png) или [номер версии под названием VoxLane на телефоне](guide/images/android-updates-ru.png).
 
-Нажмите «Скачать», отключите передачу звука и подтвердите установку отдельно на каждом устройстве. Если MixDeck использует общий процесс, закройте его. Windows сама выберет MSI или переносимый EXE. Android может запросить разрешение на установку приложений из VoxLane. После установки его можно отозвать. Переустанавливать APO не нужно.
+Нажмите «Скачать», отключите передачу звука и подтвердите установку отдельно на каждом устройстве. Если MixDeck использует общий процесс, закройте его. VoxLane автоматически выберет подходящий файл для Windows. Android может запросить разрешение на установку приложений из VoxLane. После установки его можно отозвать. Переустанавливать APO не нужно.
 
 ## Как передать голос в игру
 

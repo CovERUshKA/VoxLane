@@ -14,17 +14,19 @@ Use your Android phone as a Windows microphone and listen to your PC through hea
 
 | Device | Choose one download |
 | --- | --- |
-| Windows 10/11 x64 | [Per-user installer](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) or [portable EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Both include .NET, the Android installer and the microphone effect. |
+| Windows 10/11 x64 | [Installer (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) or [Portable (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Both include .NET, the Android installer and the microphone effect. |
 | Android 8 or later | [APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Developers | [SharedMic SDK and samples](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Windows downloads are unsigned. Compare a file's SHA-256 with [the release checksums](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Use the same distribution method when updating an installed app. CI builds use a temporary Android signing key.
+**Windows setup.** Run `VoxLane-Setup.exe`, choose the installation folder and follow the wizard. For the portable version, run `VoxLane.exe` directly.
+
+Windows downloads are unsigned. In PowerShell, compare the SHA-256 from `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` with [the release checksums](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). If you installed VoxLane with an MSI, use the in-app updater. CI builds use a temporary Android signing key.
 
 ## In-app updates
 
 On 1.0, install the current release once on each device using the links above. From 1.1 onwards, the apps check GitHub for stable releases about 15 seconds after opening and every six hours while open. To check now or disable automatic checks, open [Updates on Windows](guide/images/updates.png) or tap the [version under VoxLane on Android](guide/images/android-updates.png).
 
-Choose **Download**, disconnect the audio session, then confirm installation on each device. Close MixDeck if it is using the shared helper. Windows selects MSI or portable EXE automatically. Android may ask you to allow installation from VoxLane. You can revoke this permission afterwards. The microphone effect stays in place.
+Choose **Download**, disconnect the audio session, then confirm installation on each device. Close MixDeck if it is using the shared helper. VoxLane automatically selects the right Windows package. Android may ask you to allow installation from VoxLane. You can revoke this permission afterwards. The microphone effect stays in place.
 
 ## First connection
 

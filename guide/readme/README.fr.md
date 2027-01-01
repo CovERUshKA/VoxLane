@@ -16,11 +16,13 @@ Les applications Windows et Android et le site web reprennent la langue du syst�
 
 | Appareil | Fichier à choisir |
 | --- | --- |
-| Windows 10 ou 11 x64 | [Programme d’installation pour votre compte](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) ou [EXE portable](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Les deux incluent .NET, le programme d’installation Android et l’effet audio du micro. |
+| Windows 10 ou 11 x64 | [Setup (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) ou [Version portable (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Les deux incluent .NET, le programme d’installation Android et l’effet audio du micro. |
 | Android 8 ou version ultérieure | [Télécharger l’APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Développement | [SharedMic SDK et exemples](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Les fichiers Windows ne sont pas signés numériquement. Comparez l’empreinte SHA-256 du fichier téléchargé aux [sommes de contrôle de la version](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Pour les mises à jour, conservez le même mode d’installation. Les versions de test produites par l’intégration continue utilisent une clé de signature Android temporaire.
+**Installation sous Windows.** Exécutez `VoxLane-Setup.exe`, choisissez le dossier d’installation et suivez les étapes de l’assistant. Pour la version portable, ouvrez directement `VoxLane.exe`.
+
+Les fichiers Windows ne sont pas signés numériquement. Dans PowerShell, comparez l’empreinte SHA-256 obtenue avec `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` aux [sommes de contrôle de la version](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Si vous avez installé VoxLane avec un fichier MSI, utilisez la fonction de mise à jour de l’application. Les versions de test produites par l’intégration continue utilisent une clé de signature Android temporaire.
 
 ## Mises à jour à partir de la version 1.1
 

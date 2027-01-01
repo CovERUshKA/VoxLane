@@ -16,11 +16,13 @@ Windows 版、Android 版、ウェブサイトはシステムの言語に合わ�
 
 | 対象 | ファイル |
 | --- | --- |
-| Windows 10 / 11 x64 | [ユーザーごとのインストーラー](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) または [ポータブル版 EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)。どちらにも .NET、Android 用 APK、マイク用のオーディオ効果が含まれます。 |
+| Windows 10 / 11 x64 | [インストーラー (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) または [ポータブル版 (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)。どちらにも .NET、Android 用 APK、マイク用のオーディオ効果が含まれます。 |
 | Android 8 以降 | [APK をダウンロード](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | 開発者向け | [SharedMic SDK とサンプル](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Windows 版にはデジタル署名がありません。ダウンロードしたファイルの SHA-256 を[リリースのチェックサム一覧](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)と照合してください。更新には現在と同じ配布形式を使ってください。CI で自動ビルドした APK の署名には一時的な鍵が使われます。
+**Windows 版のインストール**　`VoxLane-Setup.exe` を実行し、インストール先のフォルダーを選んでウィザードの指示に従います。ポータブル版は `VoxLane.exe` を直接起動してください。
+
+Windows 版にはデジタル署名がありません。PowerShell で `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` を実行し、表示される SHA-256 を[リリースのチェックサム一覧](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)と照合してください。MSI でインストールした場合は、VoxLane のアプリ内更新機能を使ってください。CI で自動ビルドした APK の署名には一時的な鍵が使われます。
 
 ## バージョン 1.1 以降のアップデート
 

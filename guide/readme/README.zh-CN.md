@@ -16,11 +16,13 @@ Windows 版、Android 版和网站默认跟随系统语言。你也可以手动�
 
 | 适用对象 | 文件 |
 | --- | --- |
-| Windows 10/11 x64 | 选择[当前用户安装包](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi)或[便携版 EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)。两者都包含 .NET、Android 安装包和麦克风音频效果模块。 |
+| Windows 10/11 x64 | 选择[安装包 (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe)或[便携版 (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe)。两者都包含 .NET、Android 安装包和麦克风音频效果模块。 |
 | Android 8 及以上 | [下载 APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | 开发者 | [SharedMic SDK 和示例](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Windows 版文件未进行数字签名。请将下载文件的 SHA-256 与[该版本的校验值](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)进行比对。更新时请沿用原来的安装方式。持续集成（CI）自动构建的 APK 使用临时密钥签名。
+**安装 Windows 版。** 运行 `VoxLane-Setup.exe`，选择安装文件夹，然后按向导提示操作。使用便携版时，直接运行 `VoxLane.exe` 即可。
+
+Windows 版文件未进行数字签名。请在 PowerShell 中运行 `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256`，并将得到的 SHA-256 与[该版本的校验值](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)进行比对。如果之前通过 MSI 安装了 VoxLane，请在应用内更新。持续集成（CI）自动构建的 APK 使用临时密钥签名。
 
 ## 从 1.1 版开始更新应用
 

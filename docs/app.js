@@ -52,9 +52,9 @@
     copy = voxLanguages[lang];
     document.documentElement.lang = lang;
     document.title = copy.title;
-    document.querySelector('meta[name="description"]').content = copy.intro;
+    document.querySelector('meta[name="description"]').content = copy.description;
     document.querySelector('meta[property="og:title"]').content = copy.title;
-    document.querySelector('meta[property="og:description"]').content = copy.intro;
+    document.querySelector('meta[property="og:description"]').content = copy.description;
     document.querySelectorAll('[data-t]').forEach(node => setText(node, copy[node.dataset.t]));
     document.querySelectorAll('[data-label]').forEach(node => {
       node.setAttribute('aria-label', copy[node.dataset.label]);

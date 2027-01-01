@@ -16,11 +16,13 @@
 
 | Пристрій | Файли |
 | --- | --- |
-| Windows 10 або 11 x64 | [Інсталятор для поточного користувача](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) або [портативний EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Обидва варіанти містять .NET, APK для Android та модуль аудіоефекту. |
+| Windows 10 або 11 x64 | [Інсталятор (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) або [Портативна версія (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Обидва варіанти містять .NET, APK для Android та модуль аудіоефекту. |
 | Android 8 або новіший | [Завантажити APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Для розробників | [SharedMic SDK і приклади](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Файли для Windows не мають цифрового підпису. Звірте SHA-256 завантаженого файлу з [контрольними сумами випуску](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Для оновлення використовуйте той самий спосіб встановлення. Автоматичні збірки Android у CI підписуються тимчасовим ключем.
+**Встановлення у Windows.** Запустіть `VoxLane-Setup.exe`, виберіть папку для встановлення та дотримуйтеся підказок майстра. Для портативної версії просто запустіть `VoxLane.exe`.
+
+Файли для Windows не мають цифрового підпису. У PowerShell звірте значення SHA-256, яке поверне команда `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256`, з [контрольними сумами випуску](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Якщо ви встановили VoxLane за допомогою MSI, оновлюйте програму через її меню «Оновлення». Автоматичні збірки Android у CI підписуються тимчасовим ключем.
 
 ## Оновлення з версії 1.1
 

@@ -16,11 +16,13 @@ Os aplicativos para Windows e Android e o site usam o idioma do sistema. Também
 
 | Dispositivo | Escolha uma opção |
 | --- | --- |
-| Windows 10 ou 11 x64 | [Instalador para o seu usuário](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) ou [EXE portátil](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). As duas opções incluem o .NET, o instalador do Android e o efeito de áudio do microfone. |
+| Windows 10 ou 11 x64 | [Instalador (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) ou [Versão portátil (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). As duas opções incluem o .NET, o instalador do Android e o efeito de áudio do microfone. |
 | Android 8 ou mais recente | [Baixar APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Desenvolvedores | [SharedMic SDK e exemplos](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Os arquivos para Windows não têm assinatura digital. Compare o SHA-256 do arquivo baixado com as [somas de verificação da versão](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Nas atualizações, use o mesmo método de instalação. As versões de teste geradas pela integração contínua usam uma chave temporária de assinatura do Android.
+**Instalação no Windows.** Execute `VoxLane-Setup.exe`, escolha a pasta de instalação e siga as instruções do assistente. Para usar a versão portátil, abra `VoxLane.exe` diretamente.
+
+Os arquivos para Windows não têm assinatura digital. No PowerShell, compare o SHA-256 gerado por `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` com as [somas de verificação da versão](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Se você instalou o VoxLane por meio de um MSI, atualize-o pelo próprio aplicativo. As versões de teste geradas pela integração contínua usam uma chave temporária de assinatura do Android.
 
 ## Atualizações a partir da versão 1.1
 

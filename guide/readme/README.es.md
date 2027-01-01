@@ -16,11 +16,13 @@ Las aplicaciones de Windows y Android y el sitio web usan el idioma del sistema.
 
 | Dispositivo | Elige una opción |
 | --- | --- |
-| Windows 10 u 11 x64 | [Instalador para tu usuario](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) o [EXE portátil](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Ambos incluyen .NET, el instalador de Android y el efecto de micrófono. |
+| Windows 10 u 11 x64 | [Instalador (VoxLane-Setup.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.exe) o [Versión portátil (VoxLane.exe)](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Ambos incluyen .NET, el instalador de Android y el efecto de micrófono. |
 | Android 8 o posterior | [Descargar APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
 | Desarrollo | [SharedMic SDK y ejemplos](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
 
-Los archivos de Windows no tienen firma digital. Compara el valor SHA-256 del archivo descargado con las [sumas de comprobación de la versión](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Para actualizar, usa el mismo método de instalación que antes. Las compilaciones automáticas de prueba usan una clave de firma temporal para Android.
+**Instalación en Windows.** Ejecuta `VoxLane-Setup.exe`, elige la carpeta de instalación y sigue los pasos del asistente. Para usar la versión portátil, abre `VoxLane.exe` directamente.
+
+Los archivos de Windows no tienen firma digital. En PowerShell, compara el valor SHA-256 de `Get-FileHash .\VoxLane-Setup.exe -Algorithm SHA256` con las [sumas de comprobación de la versión](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Si instalaste VoxLane con un MSI, actualízalo desde la aplicación. Las compilaciones automáticas de prueba usan una clave de firma temporal para Android.
 
 ## Actualizaciones a partir de la versión 1.1
 
