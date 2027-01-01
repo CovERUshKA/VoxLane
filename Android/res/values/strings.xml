@@ -111,4 +111,26 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="saved_pc">Saved PC</string>
+    <string name="remember_pc">Remember PC</string>
+    <string name="replace_pc">Replace saved PC</string>
+    <string name="forget_pc">Forget PC</string>
+    <string name="pc_save_hint">Remember this PC on this phone to connect without scanning again.</string>
+    <string name="pc_saved_hint">Keep VoxLane running on your PC. Its window can stay hidden.</string>
+    <string name="pc_forget_hint">Remove the saved connection from this phone? To revoke access, use VoxLane settings on the PC.</string>
+    <string name="pc_saved">PC saved</string>
+    <string name="pc_forgotten">PC forgotten</string>
+    <string name="pc_wait">Please wait…</string>
+    <string name="pc_read_failed">Cannot read the saved connection. Forget the PC and scan the QR code in VoxLane settings on the PC.</string>
+    <string name="pc_save_failed">Could not save this PC securely. You can still connect once.</string>
+    <string name="pc_delete_failed">Could not remove the connection. Try again.</string>
+    <string name="pc_unreachable">Make sure VoxLane is running on the same network. If the IP changed, scan the QR code in VoxLane settings on the PC again.</string>
+    <string name="pc_rescan">Access or the PC certificate changed. Verify the PC and scan a new QR code in VoxLane settings on the PC.</string>
+    <string name="tile_add">Add Quick Settings tile</string>
+    <string name="tile_guide">Edit Quick Settings and add VoxLane. Tap the tile to connect or disconnect.</string>
+    <string name="tile_added">VoxLane is in Quick Settings</string>
+    <string name="tile_setup">Scan the QR code in VoxLane settings on the PC and tap Remember PC to use the tile.</string>
+    <string name="tile_permission">Tap Connect and allow access to use the tile.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Connection failed</string>
 </resources>

@@ -2,6 +2,16 @@ namespace VoxLane;
 
 public partial class App : System.Windows.Application
 {
+    private EventWaitHandle? activate;
+    private RegisteredWaitHandle? activationListener;
+
+    protected override void OnExit(System.Windows.ExitEventArgs e)
+    {
+        activationListener?.Unregister(null);
+        activate?.Dispose();
+        base.OnExit(e);
+    }
+
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -47,7 +57,21 @@ public partial class App : System.Windows.Application
             catch { Shutdown(1); }
             return;
         }
-        MainWindow = new MainWindow();
-        MainWindow.Show();
+        bool hidden = e.Args is ["--tray"];
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        string user = identity.User!.Value;
+        activate = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\VoxLane.Show." + user, out bool first);
+        if (!first)
+        {
+            if (!hidden) activate.Set();
+            Shutdown(0);
+            return;
+        }
+        var window = new MainWindow();
+        MainWindow = window;
+        activationListener = ThreadPool.RegisterWaitForSingleObject(activate,
+            (_, _) => Dispatcher.InvokeAsync(window.RestoreWindow), null, Timeout.Infinite, false);
+        if (hidden) window.StartInTray();
+        else window.Show();
     }
 }

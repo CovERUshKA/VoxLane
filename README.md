@@ -36,6 +36,14 @@ Choose **Download**, disconnect the audio session, then confirm installation on 
 
 The PC speaker and phone microphone can cause feedback. Use headphones. Bluetooth headset microphone mode requires Android 12+, a compatible device and nearby-device permission. Quality and latency depend on the Android audio route.
 
+## One-tap connection from Android (optional, 1.3.0)
+
+1. With the phone disconnected, open [**Settings** in VoxLane on Windows](guide/images/startup.png). Enable **Start when I sign in to Windows** and **Minimize to system tray**. Under **Quick connect**, choose **Create QR code** to generate a separate code.
+2. In VoxLane on Android, tap **Scan QR code**, scan that code and tap **Remember PC**. For Galaxy Buds, select the game’s audio output on the PC, enable **Send Windows audio** in VoxLane settings for the saved phone and turn on **Windows audio** on Android.
+3. Tap **Connect** once, grant permissions and disconnect. Tap **Add Quick Settings tile** (Android 13+) or edit Quick Settings to add VoxLane manually. Tap the tile to connect, unlock if prompted and tap again to disconnect.
+
+Keep the code private. If the PC’s IP changes, rescan the code from **Settings**. To cancel access, choose **Revoke access** there. To quit, right-click the tray icon and choose **Exit**.
+
 ## With MixDeck
 
 VoxLane and [MixDeck 1.3+](https://github.com/CovERUshKA/MixDeck/releases/latest) install independently. Close any old single-client MixDeck before sharing. Leave an existing v2 effect attached. Run both apps as the same Windows user with the same elevation, preferably without administrator privileges.

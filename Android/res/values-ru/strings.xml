@@ -111,4 +111,26 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="saved_pc">Сохранённый ПК</string>
+    <string name="remember_pc">Запомнить ПК</string>
+    <string name="replace_pc">Заменить сохранённый ПК</string>
+    <string name="forget_pc">Забыть ПК</string>
+    <string name="pc_save_hint">Сохраните доступ на этом телефоне, чтобы подключаться без повторного сканирования.</string>
+    <string name="pc_saved_hint">Оставьте VoxLane запущенным на ПК. Окно можно скрыть.</string>
+    <string name="pc_forget_hint">Удалить подключение с этого телефона? Чтобы отозвать доступ, откройте настройки VoxLane на ПК.</string>
+    <string name="pc_saved">ПК сохранён</string>
+    <string name="pc_forgotten">Подключение удалено</string>
+    <string name="pc_wait">Подождите…</string>
+    <string name="pc_read_failed">Не удалось прочитать данные. Нажмите «Забыть ПК» и отсканируйте QR-код из настроек VoxLane на ПК.</string>
+    <string name="pc_save_failed">Не удалось безопасно сохранить ПК. Можно подключиться на один сеанс.</string>
+    <string name="pc_delete_failed">Не удалось удалить подключение. Повторите попытку.</string>
+    <string name="pc_unreachable">Проверьте сеть и запустите VoxLane на ПК. Если IP изменился, снова отсканируйте QR-код из настроек VoxLane на ПК.</string>
+    <string name="pc_rescan">Доступ или сертификат ПК изменился. Убедитесь, что это ваш ПК, и отсканируйте новый QR-код из настроек VoxLane на нём.</string>
+    <string name="tile_add">Добавить плитку в шторку</string>
+    <string name="tile_guide">Откройте редактирование быстрых настроек и добавьте VoxLane. Нажимайте плитку для подключения и отключения.</string>
+    <string name="tile_added">VoxLane есть в быстрых настройках</string>
+    <string name="tile_setup">Отсканируйте QR-код из настроек VoxLane на ПК и нажмите «Запомнить ПК», чтобы пользоваться плиткой.</string>
+    <string name="tile_permission">Нажмите «Подключиться» и дайте разрешения для работы плитки.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Сбой подключения</string>
 </resources>

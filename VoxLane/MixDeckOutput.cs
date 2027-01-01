@@ -9,7 +9,12 @@ namespace VoxLane;
 /// Voice producer for the shared mixer. It owns this client only, never the APO mapping.
 internal sealed class MixDeckOutput : IMicOutput
 {
-    private readonly MixClient client;
+    private const int FlushMs = 250, ReleaseMs = 5000;
+    private readonly Func<MixClient>? connect;
+    private MixClient? client;
+    private string? connectionError;
+    private int session;
+    private bool opening, requested;
     private readonly PcmBuffer audio = new();
     private readonly short[] stereo = new short[320 * 48 * 2];
     private readonly float[] mono = new float[320 * 48];
@@ -19,7 +24,15 @@ internal sealed class MixDeckOutput : IMicOutput
 
     public static string? DeviceName() => MixHub.DeviceName();
 
-    public MixDeckOutput() : this(new MixClient()) { }
+    public MixDeckOutput() : this(static () => new MixClient()) { }
+
+    // Keep an explicitly supplied client attached for the lifetime of the output.
+    // The factory path instead owns a connection only while the phone sends audio.
+    internal MixDeckOutput(Func<MixClient> connect)
+    {
+        this.connect = connect ?? throw new ArgumentNullException(nameof(connect));
+        idle = new System.Threading.Timer(OnIdle, null, Timeout.Infinite, Timeout.Infinite);
+    }
 
     public MixDeckOutput(MixClient client)
     {
@@ -29,9 +42,10 @@ internal sealed class MixDeckOutput : IMicOutput
         catch { idle.Dispose(); client.Dispose(); throw; }
     }
 
-    public string? Error { get { lock (audio) return closed ? null : client.Error; } }
-    public bool Active { get { lock (audio) return !closed && client.Active; } }
-    public bool Mixing { get { lock (audio) return !closed && publishing && client.VoiceActive && client.Mixing; } }
+    // MainWindow translates the error key with L.T in the currently selected language.
+    public string? Error { get { lock (audio) return closed ? null : connectionError ?? client?.Error; } }
+    public bool Active { get { lock (audio) return !closed && client?.Active == true; } }
+    public bool Mixing { get { lock (audio) return !closed && publishing && client is { VoiceActive: true, Mixing: true }; } }
     public double Peak { get { lock (audio) return audio.Peak; } }
     public long Dropped { get { lock (audio) return audio.Dropped; } }
     public int QueuedMs { get { lock (audio) return audio.Count / 48; } }
@@ -82,7 +96,7 @@ internal sealed class MixDeckOutput : IMicOutput
             lock (audio)
             {
                 includeOriginal = value;
-                if (!closed && publishing) client.SetLevels(1f, value ? 1f : 0f);
+                if (!closed && publishing) client?.SetLevels(1f, value ? 1f : 0f);
             }
         }
     }
@@ -95,9 +109,22 @@ internal sealed class MixDeckOutput : IMicOutput
         {
             if (closed || muted) return;
             long now = Environment.TickCount64;
-            if ((publishing || audio.Count > 0) && now - lastInput >= 250) ResetLocked();
+            if ((publishing || audio.Count > 0) && now - lastInput >= FlushMs) FlushLocked();
             lastInput = now;
-            idle.Change(250, Timeout.Infinite);
+            idle.Change(FlushMs, Timeout.Infinite);
+            if (connect != null && client?.Error is { } lost)
+            {
+                FlushLocked();
+                if (requested) connectionError = lost;
+                client = null; // MixClient closes the pipe itself on failure.
+            }
+            requested = true;
+            if (client == null)
+            {
+                // Never retain caller audio or queue samples during a slow pipe handshake.
+                if (connectionError == null) RequestLocked();
+                return;
+            }
             audio.Append(MemoryMarshal.Cast<byte, short>(pcm), sampleRate, 0);
             // The APO already buffers roughly 40 ms and corrects clock drift itself.
             // Hold back only the extra headroom requested by the user.
@@ -114,44 +141,102 @@ internal sealed class MixDeckOutput : IMicOutput
         }
     }
 
+    private void RequestLocked()
+    {
+        if (opening) return;
+        opening = ThreadPool.QueueUserWorkItem(static job => job.Output.Open(job.Session),
+            (Output: this, Session: session), preferLocal: false);
+    }
+
+    private void Open(int attempt)
+    {
+        MixClient? next = null;
+        string? failure = null;
+        try
+        {
+            // Connecting can start a hub and wait several seconds. Never hold the
+            // audio lock during either the handshake or disposal of a late result.
+            lock (audio)
+                if (closed || attempt != session) return;
+            next = connect!();
+            next.Role = MixRole.Voice;
+            next.SetLevels(1f, 1f);
+        }
+        catch (Exception ex)
+        {
+            failure = ex is InvalidOperationException ? ex.Message :
+                "Не удалось открыть выход. Закройте старый MixDeck и повторите.";
+        }
+        finally
+        {
+            lock (audio)
+            {
+                opening = false;
+                if (!closed && attempt == session)
+                {
+                    connectionError = failure;
+                    if (failure == null) { client = next; next = null; }
+                }
+                else if (!closed && requested) RequestLocked();
+            }
+            next?.Dispose();
+        }
+    }
+
     private void OnIdle(object? state)
     {
+        MixClient? release = null;
         lock (audio)
         {
-            if (closed || (!publishing && audio.Count == 0)) return;
+            if (closed) return;
             long age = Environment.TickCount64 - lastInput;
-            if (age >= 250) ResetLocked();
-            else idle.Change((int)(250 - age), Timeout.Infinite);
+            if (age < FlushMs) { idle.Change((int)(FlushMs - age), Timeout.Infinite); return; }
+            if (publishing || audio.Count > 0) FlushLocked();
+            if (connect == null) return;
+            if (age < ReleaseMs) { idle.Change((int)(ReleaseMs - age), Timeout.Infinite); return; }
+            ResetLocked();
+            release = client;
+            client = null;
         }
+        release?.Dispose();
     }
 
     private void ResetLocked()
     {
         if (closed) return;
-        idle.Change(Timeout.Infinite, Timeout.Infinite);
+        ++session;
+        requested = false;
+        connectionError = null;
+        if (connect == null) idle.Change(Timeout.Infinite, Timeout.Infinite);
+        FlushLocked();
+        if (connect != null && client?.Error != null) client = null;
+    }
+
+    private void FlushLocked()
+    {
         audio.Clear();
         Array.Clear(stereo);
         Array.Clear(mono);
         if (!publishing) return;
         publishing = false;
-        client.Flush();
-        client.SetLevels(1f, 1f);
+        client?.Flush();
+        client?.SetLevels(1f, 1f);
     }
 
     public void Reset() { lock (audio) ResetLocked(); }
 
     public void Dispose()
     {
+        MixClient? release;
         lock (audio)
         {
             if (closed) return;
-            try { ResetLocked(); }
-            finally
-            {
-                closed = true;
-                idle.Dispose();
-                client.Dispose();
-            }
+            ResetLocked();
+            closed = true;
+            idle.Dispose();
+            release = client;
+            client = null;
         }
+        release?.Dispose();
     }
 }

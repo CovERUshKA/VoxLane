@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Net;
 using VoxLane;
 
+await TrustChecks.Run();
+
 var stub = new AudioEngine();
 using var server = new Receiver(IPAddress.Parse("127.0.0.23"), () => stub);
 foreach (bool qrCode in new[] {true,false}){

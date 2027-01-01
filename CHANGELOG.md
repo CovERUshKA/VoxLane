@@ -1,5 +1,13 @@
 # Releases
 
+## 1.3.0
+
+- Start VoxLane at Windows sign-in, keep it in the notification area and restore the same window from the tray or Start menu. Both settings are optional.
+- Pair once with a separate trusted QR code in Windows Settings. Save the PC on Android and use the VoxLane Quick Settings tile to connect or disconnect. A saved phone needs separate approval to receive Windows playback.
+- Reduce idle memory use by loading uncompressed assemblies directly from the executable. The portable EXE is larger on disk. A hidden window skips meter rendering and QR generation. The voice mixer connects on the first audio frame and releases its client after five seconds without audio. The first frames can be lost while the mixer starts.
+- Fix a second rotation of the QR camera preview, recalculate the crop when rotating the phone and test both types of QR code at all four orientations.
+- Includes the Android 16 startup fix from 1.2.1.
+
 ## 1.2.1
 
 - Fixed an Android startup crash when the app tried to configure the system bars before the window was ready. The main screen and QR scanner now use the icon colors defined by the selected theme.

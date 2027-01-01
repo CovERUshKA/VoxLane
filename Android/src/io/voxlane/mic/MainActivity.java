@@ -2,6 +2,8 @@ package io.voxlane.mic;
 
 import android.Manifest;
 import android.app.Dialog;
+import android.app.StatusBarManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -9,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -28,6 +31,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.util.function.IntConsumer;
 
 public final class MainActivity extends Screen {
@@ -45,6 +49,10 @@ public final class MainActivity extends Screen {
     private Switch noise, listen, startMuted;
     private Meter meter, pcMeter;
     private UpdateUi updates;
+    private TrustedPc trusted;
+    private TextView pairTitle, trustedHint, remember, forget, tileAction;
+    private LinearLayout savedButton, connectButton, changeButton;
+    private boolean alternate;
     private Dialog optionsDialog;
     private int optionsTitle, reopenOptions;
     private static final int[] THEME_ICONS = {Glyph.CONTRAST, Glyph.SUN, Glyph.MOON};
@@ -59,12 +67,14 @@ public final class MainActivity extends Screen {
         super.onCreate(state);
         prefs = getSharedPreferences("audio", MODE_PRIVATE);
         rate = prefs.getInt("rate", 48000);
-        // Keep QR secrets in memory across rotation. The PIN and QR token never go into preferences.
+        // Keep transient secrets in memory across rotation. Only an explicit save can persist a trusted QR.
         Form previous = (Form) getLastNonConfigurationInstance();
+        trusted = previous == null ? new TrustedPc(this) : previous.trusted;
         if (previous != null) {
             pair = previous.pair;
             pending = previous.pending;
             awaitingPermission = previous.awaitingPermission;
+            alternate = previous.alternate;
         }
         if (state != null) reopenOptions = state.getInt("options");
         scroll = new ScrollView(this);
@@ -113,6 +123,7 @@ public final class MainActivity extends Screen {
         }
         show(scroll);
         showPair();
+        trusted.observe(this::trustChanged);
         update();
         if (previous != null && previous.live == MicService.running && previous.offset > 0) {
             int offset = previous.offset;
@@ -122,7 +133,8 @@ public final class MainActivity extends Screen {
 
     private static final class Form {
         Pairing pair, pending;
-        boolean manual, awaitingPermission, live;
+        TrustedPc trusted;
+        boolean manual, awaitingPermission, live, alternate;
         int offset;
         String address, code;
     }
@@ -130,6 +142,8 @@ public final class MainActivity extends Screen {
     @Override public Object onRetainNonConfigurationInstance() {
         Form form = new Form();
         form.pair = pair;
+        form.trusted = trusted;
+        form.alternate = alternate;
         form.pending = pending;
         form.awaitingPermission = awaitingPermission;
         form.live = MicService.running;
@@ -305,15 +319,36 @@ public final class MainActivity extends Screen {
             return true;
         });
         put(manualEntry, action(getString(R.string.connect), 0, BLUE, ON_BLUE, v -> manualStart()), FULL, AUTO, 13);
+        savedButton = put(manual, action(getString(R.string.saved_pc), 0, SURFACE, BLUE, v -> {
+            hideKeyboard();
+            dismissError();
+            pair = trusted.saved;
+            showPair();
+        }), FULL, AUTO, 10);
         scanned = put(setup, box(false), FULL, AUTO, 12);
-        put(scanned, center(getString(R.string.qr_ok), 22, INK, true), FULL, AUTO, 0);
+        pairTitle = put(scanned, center(getString(R.string.qr_ok), 22, INK, true), FULL, AUTO, 0);
         host = put(scanned, center("", 16, SUB, false), FULL, AUTO, 8);
-        put(scanned, action(getString(R.string.connect), Glyph.MIC, BLUE, ON_BLUE, v -> start(pair)), FULL, AUTO, 18);
-        put(scanned, action(getString(R.string.change_pc), 0, SURFACE, SUB, v -> {
+        trustedHint = put(scanned, center("", 14, SUB, false), FULL, AUTO, 8);
+        remember = trustButton(scanned, BLUE, v -> {
+            if (pair == null || !pair.trusted || trusted.busy || pending != null) return;
+            dismissError();
+            trusted.save(pair);
+            showPair();
+        });
+        connectButton = put(scanned, action(getString(R.string.connect), Glyph.MIC, BLUE, ON_BLUE,
+                v -> start(pair)), FULL, AUTO, 14);
+        if (Build.VERSION.SDK_INT >= 33) {
+            tileAction = trustButton(scanned, BLUE, v -> addTile());
+            tileAction.setText(R.string.tile_add);
+        } else tileAction = put(scanned, center(getString(R.string.tile_guide), 14, SUB, false), FULL, AUTO, 12);
+        changeButton = put(scanned, action(getString(R.string.change_pc), 0, SURFACE, SUB, v -> {
+            alternate = true;
             pair = null;
             dismissError();
             showPair();
         }), FULL, AUTO, 10);
+        forget = trustButton(setup, RED, v -> confirmForget());
+        forget.setText(R.string.forget_pc);
         error = put(setup, label("", 14, RED, false), FULL, AUTO, 13);
         error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         error.setVisibility(View.GONE);
@@ -358,6 +393,7 @@ public final class MainActivity extends Screen {
     }
 
     private void expandManual() {
+        alternate = true;
         manualButton.setVisibility(View.GONE);
         manualEntry.setVisibility(View.VISIBLE);
     }
@@ -475,12 +511,94 @@ public final class MainActivity extends Screen {
         put(live, center(getString(R.string.select_input), 14, SUB, false), FULL, AUTO, 12);
     }
 
+    private TextView trustButton(LinearLayout parent, int color, View.OnClickListener tap) {
+        TextView button = put(parent, center("", 15, color, true), FULL, AUTO, 10);
+        button.setMinimumHeight(dp(48));
+        button.setPadding(dp(12), dp(10), dp(12), dp(10));
+        button.setBackground(ripple(color == RED ? SURFACE : PALE, 16, 0));
+        button.setFocusable(true);
+        button.setOnClickListener(tap);
+        return button;
+    }
+
+    private void trustChanged(TrustedPc.Event event) {
+        switch (event) {
+            case LOADED:
+                if (!alternate && pair == null && pending == null) pair = trusted.saved;
+                break;
+            case SAVED:
+                pair = trusted.saved;
+                Toast.makeText(this, R.string.pc_saved, Toast.LENGTH_SHORT).show();
+                break;
+            case FORGOTTEN:
+                if (pair != null && pair.trusted) pair = null;
+                dismissError();
+                Toast.makeText(this, R.string.pc_forgotten, Toast.LENGTH_SHORT).show();
+                break;
+            case READ_ERROR: showError(getString(R.string.pc_read_failed)); break;
+            case WRITE_ERROR: showError(getString(R.string.pc_save_failed)); break;
+            case DELETE_ERROR: showError(getString(R.string.pc_delete_failed)); break;
+        }
+        showPair();
+    }
+
+    private void addTile() {
+        if (Build.VERSION.SDK_INT < 33 || trusted.saved == null || trusted.busy || !resumed) return;
+        try {
+            getSystemService(StatusBarManager.class).requestAddTileService(
+                    new ComponentName(this, MicTile.class), getString(R.string.tile_label),
+                    Icon.createWithResource(this, R.drawable.ic_tile), getMainExecutor(), result -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                                result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
+                            Toast.makeText(this, R.string.tile_added, Toast.LENGTH_SHORT).show();
+                        else if (result != StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED)
+                            Toast.makeText(this, R.string.tile_guide, Toast.LENGTH_LONG).show();
+                    });
+        } catch (RuntimeException e) {
+            Toast.makeText(this, R.string.tile_guide, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void confirmForget() {
+        if (trusted.busy || pending != null || optionsDialog != null || MicService.running) return;
+        hideKeyboard();
+        Dialog dialog = newSheet();
+        optionsDialog = dialog;
+        optionsTitle = R.string.forget_pc;
+        LinearLayout body = sheetBody(dialog, optionsTitle);
+        put(body, label(getString(R.string.pc_forget_hint), 15, SUB, false), FULL, AUTO, 10);
+        put(body, action(getString(R.string.forget_pc), 0, getColor(R.color.error_surface), RED, v -> {
+            dialog.dismiss();
+            trusted.forget();
+            showPair();
+        }), FULL, AUTO, 18);
+        put(body, action(getString(R.string.update_cancel), 0, PALE, BLUE, v -> dialog.dismiss()), FULL, AUTO, 10);
+        dialog.setOnDismissListener(d -> optionsDialog = null);
+        showSheet(dialog);
+    }
+
     private void showPair() {
         manual.setVisibility(pair == null ? View.VISIBLE : View.GONE);
         scanned.setVisibility(pair != null ? View.VISIBLE : View.GONE);
+        boolean saved = pair != null && pair == trusted.saved;
+        tileAction.setVisibility(saved ? View.VISIBLE : View.GONE);
+        savedButton.setVisibility(trusted.saved != null ? View.VISIBLE : View.GONE);
+        forget.setVisibility(saved || trusted.unreadable ? View.VISIBLE : View.GONE);
+        forget.setEnabled(!trusted.busy);
+        connectButton.setEnabled(!trusted.busy);
+        changeButton.setEnabled(!trusted.busy);
+        connectButton.setAlpha(trusted.busy ? .6f : 1f);
+        remember.setVisibility(pair != null && pair.trusted && !saved ? View.VISIBLE : View.GONE);
+        remember.setEnabled(!trusted.busy);
+        remember.setText(trusted.busy ? R.string.pc_wait : trusted.saved != null || trusted.unreadable
+                ? R.string.replace_pc : R.string.remember_pc);
         if (pair != null) {
-            ip.setText(pair.ip);
+            if (!pair.trusted) ip.setText(pair.ip);
+            pairTitle.setText(saved ? R.string.saved_pc : R.string.qr_ok);
             host.setText(getString(R.string.pc) + "  ·  " + pair.ip);
+            trustedHint.setVisibility(pair.trusted ? View.VISIBLE : View.GONE);
+            trustedHint.setText(saved ? R.string.pc_saved_hint : R.string.pc_save_hint);
         }
     }
 
@@ -515,6 +633,7 @@ public final class MainActivity extends Screen {
     }
 
     private void scan() {
+        alternate = true;
         dismissError();
         hideKeyboard();
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
@@ -565,8 +684,8 @@ public final class MainActivity extends Screen {
         } else {
             Pairing p = pending;
             pending = null;
-            prefs.edit().putString("ip", p.ip).apply();
-            MicService.start(this, p.ip, p.key, p.fingerprint, rate, noise.isChecked(),
+            if (!p.trusted) prefs.edit().putString("ip", p.ip).apply();
+            MicService.start(this, p, rate, noise.isChecked(),
                     listen.isChecked(), bluetooth, startMuted.isChecked());
             update();
         }
@@ -610,6 +729,7 @@ public final class MainActivity extends Screen {
         reopenOptions = 0;
         if (options == R.string.theme) chooseTheme();
         if (options == R.string.language) I18n.choose(this);
+        if (options == R.string.forget_pc) confirmForget();
         tick.run();
     }
 
@@ -620,6 +740,7 @@ public final class MainActivity extends Screen {
     }
 
     @Override protected void onDestroy() {
+        trusted.observe(null);
         if (optionsDialog != null) optionsDialog.dismiss();
         updates.destroy();
         super.onDestroy();
@@ -662,7 +783,11 @@ public final class MainActivity extends Screen {
             String failure = MicService.error;
             if (failure != null && !failure.isEmpty() && !failure.equals(lastError)) {
                 lastError = failure;
-                showError(getString(I18n.error(failure)));
+                if (MicService.trustedSession && ("unreachable".equals(failure) || "lost".equals(failure)))
+                    showError(getString(R.string.pc_unreachable));
+                else if (MicService.trustedSession && ("changed_cert".equals(failure) || "denied".equals(failure)))
+                    showError(getString(R.string.pc_rescan));
+                else showError(getString(I18n.error(failure)));
             }
             return;
         }

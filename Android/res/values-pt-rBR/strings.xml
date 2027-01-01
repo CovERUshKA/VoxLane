@@ -111,4 +111,26 @@
     <string name="theme_system">Padrão do sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string name="saved_pc">PC salvo</string>
+    <string name="remember_pc">Lembrar PC</string>
+    <string name="replace_pc">Substituir PC salvo</string>
+    <string name="forget_pc">Esquecer PC</string>
+    <string name="pc_save_hint">Salve o acesso neste celular para se conectar sem precisar ler o código novamente.</string>
+    <string name="pc_saved_hint">Deixe o VoxLane em execução no PC. Você pode ocultar a janela.</string>
+    <string name="pc_forget_hint">Excluir a conexão deste celular? Para revogar o acesso, abra as configurações do VoxLane no PC.</string>
+    <string name="pc_saved">PC salvo</string>
+    <string name="pc_forgotten">Conexão removida</string>
+    <string name="pc_wait">Aguarde…</string>
+    <string name="pc_read_failed">Não foi possível ler a conexão. Toque em “Esquecer PC” e leia o código QR nas configurações do VoxLane no PC.</string>
+    <string name="pc_save_failed">Não foi possível salvar o PC com segurança. Você pode se conectar por uma sessão.</string>
+    <string name="pc_delete_failed">Não foi possível excluir a conexão. Tente novamente.</string>
+    <string name="pc_unreachable">Verifique a rede e abra o VoxLane no PC. Se o IP mudou, leia de novo o código QR nas configurações do VoxLane no PC.</string>
+    <string name="pc_rescan">O acesso ou o certificado mudou. Confira o PC e leia um novo código QR nas configurações do VoxLane nele.</string>
+    <string name="tile_add">Adicionar às configurações rápidas</string>
+    <string name="tile_guide">Edite as configurações rápidas e adicione o VoxLane. Toque no botão para conectar ou desconectar.</string>
+    <string name="tile_added">O VoxLane está nas configurações rápidas</string>
+    <string name="tile_setup">Leia o código QR das configurações do VoxLane no PC e toque em “Lembrar PC” para usar o botão.</string>
+    <string name="tile_permission">Toque em “Conectar” e conceda as permissões.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Falha na conexão</string>
 </resources>

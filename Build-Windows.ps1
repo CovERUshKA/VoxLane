@@ -13,5 +13,6 @@ try {
     if (!(Test-Path VoxLane.apk)) { throw 'Build Android first or supply a verified VoxLane.apk in the repository root.' }
         $mode = if ($FrameworkDependent) { 'framework' } else { 'standalone' }
         $self = if ($FrameworkDependent) { 'false' } else { 'true' }
-    & dotnet publish "VoxLane/VoxLane.csproj" -c Release -r win-x64 --self-contained $self -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:EnableCompressionInSingleFile=$self" -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -o "artifacts/$mode"
+    # Leave assemblies file-backed so idle receivers do not keep decompressed copies in private RAM.
+    & dotnet publish "VoxLane/VoxLane.csproj" -c Release -r win-x64 --self-contained $self -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:UseSharedCompilation=false -p:DebugType=None -p:DebugSymbols=false -o "artifacts/$mode"
 } finally { Pop-Location }

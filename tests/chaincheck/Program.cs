@@ -22,6 +22,22 @@ static void Check(bool success, string desc)
 }
 static bool Near(double a,double b) => Math.Abs(a-b)<0.0005;
 float Last() => v.ReadSingle(64+4*((v.ReadInt64(8)-1)&16383));
+int attempts = 0, caller = Environment.CurrentManagedThreadId;
+using var blocked = new ManualResetEventSlim();
+using var resume = new ManualResetEventSlim();
+using var lazy = new MixDeckOutput(() =>
+{
+    if (Environment.CurrentManagedThreadId == caller) throw new Exception("Blocking caller");
+    switch (Interlocked.Increment(ref attempts))
+    {
+        case 1: throw new InvalidOperationException("test failure");
+        case 2:
+            blocked.Set();
+            if (!resume.Wait(4000)) throw new TimeoutException();
+            break;
+    }
+    return new MixClient(key);
+});
 try
 {
     using var voice = new MixDeckOutput(new MixClient(key));
@@ -79,12 +95,46 @@ try
     var ring=new float[16384];
     v.ReadArray(64,ring,0,ring.Length);
     Check(ring.All(x=>x==0), "shared ring erased");
+
+    MemoryMarshal.Cast<byte,short>(pcm.AsSpan()).Fill(amplitude);
+    lazy.Muted = true;
+    lazy.Push(pcm,48000);
+    lazy.Muted = false;
+    lazy.Push(pcm,1000);
+    Check(attempts==0 && !lazy.Active && lazy.Error == null, "no client until valid unmuted audio");
+    lazy.Push(pcm,48000);
+    Check(SpinWait.SpinUntil(() => lazy.Error=="test failure",3000), "asynchronous open error");
+    for (int i=0;i<20;i++) lazy.Push(pcm,48000);
+    Check(attempts==1 && lazy.QueuedMs==0, "failed session never queues or spins");
+    lazy.Reset();
+    lazy.Push(pcm,48000);
+    Check(blocked.Wait(3000), "retry on next session");
+    lazy.Reset();
+    lazy.IncludeOriginal = false;
+    lazy.Push(pcm,48000);
+    resume.Set();
+    bool WaitFor(Func<bool> condition) => SpinWait.SpinUntil(() =>
+    {
+        v.Write(32,Tick()); v.Write(48,Tick());
+        return condition();
+    },4000);
+    Check(WaitFor(() => lazy.Active) && attempts==3 && !lazy.Mixing && lazy.Peak==0 && v.ReadInt32(0)==0,
+          "discard late handshake and every frame received during opening");
+    Check(WaitFor(() =>
+    {
+        lazy.Push(pcm,48000); Thread.Sleep(20);
+        return lazy.Mixing && Near(Last(),input) && v.ReadSingle(28)==0;
+    }), "fresh voice uses selected dry level");
+    Check(WaitFor(() => !lazy.Mixing && lazy.Peak==0 && v.ReadInt32(0)==0 && v.ReadSingle(28)==.9f),
+          "idle voice is flushed before closing");
+    lazy.Reset();
 }
 catch(Exception e)
 {
     Console.WriteLine(e);
     Environment.ExitCode=1;
 }
-Check(hub.Wait(5000) && hub.Result==0,"isolated hub shutdown");
+// Keep the lazy output alive: only its idle timer should release the final pipe.
+Check(hub.Wait(10000) && hub.Result==0,"idle output releases client and isolated hub shuts down");
 [DllImport("kernel32.dll", EntryPoint="GetTickCount64")]
 static extern long Tick();

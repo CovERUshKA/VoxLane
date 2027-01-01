@@ -34,7 +34,7 @@ public partial class MainWindow
         updateInitialized = true;
         Closing += (_, args) =>
         {
-            if (handoff || closing) return;
+            if (args.Cancel || handoff || closing) return;
             if (updatePhase == Phase.Applying) { args.Cancel = true; return; }
             if (updateRequest is not null && updatePhase == Phase.Downloading)
             {

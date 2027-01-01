@@ -49,6 +49,8 @@ internal sealed class Receiver : IDisposable
     private readonly CancellationTokenSource lifetime = new();
     private readonly TcpListener listener;
     private readonly X509Certificate2 certificate;
+    private readonly TrustedStore.Identity? identity;
+    private readonly CancellationTokenRegistration revocation;
     private readonly object gate = new();
     private readonly SemaphoreSlim capacity = new(6);
     private readonly Queue<long> failures = new();
@@ -57,6 +59,12 @@ internal sealed class Receiver : IDisposable
     public string Key { get; } = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     public string Fingerprint => certificate.GetCertHashString(HashAlgorithmName.SHA256).ToLowerInvariant();
     public string PairUri => $"voxlane://pair?ip={Address}&key={Key}&fp={Fingerprint}";
+    public string? TrustedUri => identity != null && !identity.Revoked.IsCancellationRequested
+        ? $"voxlane://trusted?ip={Address}&key={identity.Token}&fp={Fingerprint}" : null;
+    public bool TrustUnavailable { get; }
+    public bool AllowPairing { get => allowPairing; set => allowPairing = value; }
+    public bool TrustedPeer => trustedPeer;
+    private volatile bool allowPairing, trustedPeer;
     public IPAddress Address { get; }
     public volatile int Rate;
     public volatile bool PhoneMuted;
@@ -65,26 +73,35 @@ internal sealed class Receiver : IDisposable
     public volatile string Error = "";
     public long Frames;
     private readonly Func<IMicOutput?> sink;
-    public Receiver(IPAddress address, Func<IMicOutput?> getSink)
+    public Receiver(IPAddress address, Func<IMicOutput?> getSink, bool useTrusted = false, bool allowPairing = true)
+        : this(address, getSink, useTrusted ? TrustedReceiver.Profile : null, allowPairing) { }
+
+    internal Receiver(IPAddress address, Func<IMicOutput?> getSink, TrustedStore? store, bool allowPairing = true)
     {
         Address = address;
         sink = getSink;
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var req = new CertificateRequest("CN=VoxLane", key, HashAlgorithmName.SHA256);
-        var san = new SubjectAlternativeNameBuilder();
-        san.AddIpAddress(address);
-        req.CertificateExtensions.Add(san.Build());
-        req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, false));
-        req.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature,true));
-        using var temp = req.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1),DateTimeOffset.UtcNow.AddDays(90));
-        // Schannel needs a key container for inbound TLS on some Windows builds.
-        var pfx = temp.Export(X509ContentType.Pfx);
-        try { certificate = X509CertificateLoader.LoadPkcs12(pfx, null, X509KeyStorageFlags.UserKeySet); }
-        finally { CryptographicOperations.ZeroMemory(pfx); }
+        AllowPairing = allowPairing;
+        try { identity = store?.Load(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException)
+        {
+            // Preserve the damaged profile for explicit removal. Never silently replace its pin.
+            TrustUnavailable = true;
+        }
+        certificate = identity?.Certificate ?? TrustedStore.Temporary(address);
         listener = new TcpListener(address, Port);
         try { listener.Start(8); }
         catch { certificate.Dispose(); throw; }
+        if (identity != null) revocation = identity.Revoked.Register(Revoke);
         _ = Task.Run(() => Serve(lifetime.Token));
+    }
+
+    private void Revoke()
+    {
+        lock (gate)
+        {
+            if (trustedPeer) active?.Dispose();
+            trustedPeer = false;
+        }
     }
 
     private async Task Serve(CancellationToken ct)
@@ -112,13 +129,15 @@ internal sealed class Receiver : IDisposable
             if (lifetime.IsCancellationRequested || active != null) return "BUSY";
             var now = Environment.TickCount64;
             while (failures.TryPeek(out var first) && now - first > 60000) failures.Dequeue();
+            bool trusted = identity != null && !identity.Revoked.IsCancellationRequested && Equal(code, identity.Token);
             if (!(rate is 16000 or 24000 or 44100 or 48000) ||
-                !(Equal(code,Key) || (failures.Count < 8 && Equal(code,Pin))))
+                !(trusted || AllowPairing && (Equal(code,Key) || (failures.Count < 8 && Equal(code,Pin)))))
             {
-                if (failures.Count < 8) failures.Enqueue(now);
+                if (AllowPairing && failures.Count < 8) failures.Enqueue(now);
                 return "DENIED";
             }
             failures.Clear();
+            trustedPeer = trusted;
             active = client;
             return "OK";
         }
@@ -155,7 +174,7 @@ internal sealed class Receiver : IDisposable
             PhoneMuted = false;
             Interlocked.Exchange(ref Frames,0);
             using var sending = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
-            var downlink = new Downlink();
+            var downlink = new Downlink(TrustedPeer);
             ReturnPath = fields[3] == "1" ? downlink : null;
             Rate = rate;
             var sender = downlink.SendLoop(tls, sending.Token, client);
@@ -203,6 +222,7 @@ internal sealed class Receiver : IDisposable
                     Rate = 0;
                     PhoneMuted = false;
                     Peer = "";
+                    trustedPeer = false;
                     active = null;
                 }
             }
@@ -212,6 +232,7 @@ internal sealed class Receiver : IDisposable
     }
     public void Dispose()
     {
+        revocation.Dispose();
         lifetime.Cancel();
         listener.Stop();
         lock (gate) { active?.Dispose(); sink()?.Reset(); }
@@ -220,8 +241,9 @@ internal sealed class Receiver : IDisposable
 }
 
 // Each connection owns a separate, bounded playback queue. Audio cannot cross sessions.
-internal sealed class Downlink
+internal sealed class Downlink(bool trusted = false)
 {
+    public bool Trusted { get; } = trusted;
     private readonly Channel<ReadOnlyMemory<byte>> audio =
         Channel.CreateBounded<ReadOnlyMemory<byte>>(new BoundedChannelOptions(5) {
             SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest

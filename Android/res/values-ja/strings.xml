@@ -111,4 +111,26 @@
     <string name="theme_system">システム設定に従う</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
+    <string name="saved_pc">保存済みの PC</string>
+    <string name="remember_pc">PC を記憶</string>
+    <string name="replace_pc">保存済みの PC を置き換える</string>
+    <string name="forget_pc">PC を削除</string>
+    <string name="pc_save_hint">このスマートフォンに接続情報を保存すると、次回からコードをスキャンせずに接続できます。</string>
+    <string name="pc_saved_hint">PC で VoxLane を起動したままにしてください。ウィンドウは非表示でも構いません。</string>
+    <string name="pc_forget_hint">このスマートフォンから接続情報を削除しますか？ アクセスを取り消すには、PC の VoxLane 設定を開いてください。</string>
+    <string name="pc_saved">PC を保存しました</string>
+    <string name="pc_forgotten">接続情報を削除しました</string>
+    <string name="pc_wait">お待ちください…</string>
+    <string name="pc_read_failed">接続情報を読み込めません。「PC を削除」をタップし、PC の VoxLane 設定の QR コードをスキャンしてください。</string>
+    <string name="pc_save_failed">PC を安全に保存できませんでした。今回のみ接続できます。</string>
+    <string name="pc_delete_failed">接続情報を削除できませんでした。もう一度お試しください。</string>
+    <string name="pc_unreachable">ネットワークを確認し、PC で VoxLane を起動してください。IP が変わった場合は、PC の VoxLane 設定の QR コードを再度スキャンしてください。</string>
+    <string name="pc_rescan">アクセス権または証明書が変わりました。接続先の PC を確認し、VoxLane 設定の新しい QR コードをスキャンしてください。</string>
+    <string name="tile_add">クイック設定に追加</string>
+    <string name="tile_guide">クイック設定を編集して VoxLane を追加します。タイルをタップすると接続と切断ができます。</string>
+    <string name="tile_added">VoxLane はクイック設定に追加済みです</string>
+    <string name="tile_setup">タイルを使うには、PC の VoxLane 設定の QR コードをスキャンし、「PC を記憶」をタップしてください。</string>
+    <string name="tile_permission">「接続」をタップし、必要な権限を許可してください。</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">接続できませんでした</string>
 </resources>

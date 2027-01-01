@@ -116,7 +116,7 @@
           <Ellipse x:Name="VoiceHalo" Width="133" Height="133" Stroke="{DynamicResource Glow}" StrokeThickness="3" Opacity="0"/>
           <Path StrokeThickness="3" Stroke="#FF923D" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,29,0,0" Data="M0,7 L10,13 M11,0 L16,8"/>
           <Ellipse Width="81" Height="10" Fill="#39443CCE" VerticalAlignment="Bottom" Margin="0,0,0,7"><Ellipse.Effect><BlurEffect Radius="6"/></Ellipse.Effect></Ellipse>
-          <Image Source="studio-mic.png" Width="156" Height="156" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{DynamicResource UiMicDescription}"/>
+          <Image x:Name="MicPicture" Width="156" Height="156" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{DynamicResource UiMicDescription}"/>
          </Grid>
          <Grid Grid.Column="1" Margin="0,16,21,15">
           <Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="26"/><RowDefinition Height="22"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -176,11 +176,18 @@
     </Grid>
    </Grid>
    <Grid Grid.Row="2" Margin="26,0,22,0" x:Name="FooterRow">
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="0,0,10,0">
      <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Sub}" Margin="0,1,8,0"/>
-     <TextBlock x:Name="Foot" Text="{DynamicResource UiNetwork}" Style="{StaticResource Hint}" MaxWidth="610" TextTrimming="CharacterEllipsis"/>
-    </StackPanel>
-    <Button HorizontalAlignment="Right" Style="{StaticResource Plain}" Click="Reload" Content="{DynamicResource UiRefresh}" FontSize="13"/>
+     <TextBlock x:Name="Foot" Text="{DynamicResource UiNetwork}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <Button Grid.Column="1" x:Name="PrefsButton" Style="{StaticResource Plain}" Click="SettingsClick" Margin="0,0,18,0" FontSize="13">
+     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+      <TextBlock Text="{DynamicResource UiSettings}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </StackPanel>
+    </Button>
+    <Button Grid.Column="2" Style="{StaticResource Plain}" Click="Reload" Content="{DynamicResource UiRefresh}" FontSize="13"/>
    </Grid>
    <Border Grid.RowSpan="3" x:Name="Overlay" Background="{DynamicResource Shade}" Visibility="Collapsed">
     <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="{DynamicResource Line}" BorderThickness="1">
@@ -224,6 +231,52 @@
       <Button Content="{DynamicResource UiOk}" Click="ApoHelp" Background="{DynamicResource Mint}" Foreground="{DynamicResource Base}" Margin="0,22,0,0" Height="43"/>
      </StackPanel>
      </ScrollViewer>
+    </Border>
+   </Border>
+   <Border Grid.RowSpan="3" x:Name="PrefsPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Border Width="544" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="26,20">
+     <StackPanel>
+      <Grid Margin="0,0,0,15">
+       <TextBlock Text="{DynamicResource UiStartup}" FontSize="22" FontWeight="SemiBold" MaxWidth="436" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+       <Button Content="&#xE8BB;" Style="{StaticResource Symbol}" HorizontalAlignment="Right" Click="HidePreferences" ToolTip="{DynamicResource UiClose}"/>
+      </Grid>
+      <ScrollViewer x:Name="PrefsScroll" VerticalScrollBarVisibility="Auto" MaxHeight="475">
+       <StackPanel Margin="0,0,6,0">
+        <DockPanel>
+         <CheckBox x:Name="StartupSwitch" DockPanel.Dock="Right" Margin="14,0,0,0" Click="StartupClick" AutomationProperties.Name="{DynamicResource UiStartupSwitch}"/>
+         <StackPanel>
+          <TextBlock Text="{DynamicResource UiStartupSwitch}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{DynamicResource UiStartupTip}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <DockPanel Margin="0,16,0,0">
+         <CheckBox x:Name="TraySwitch" DockPanel.Dock="Right" Margin="14,0,0,0" Click="TrayClick" AutomationProperties.Name="{DynamicResource UiTraySwitch}"/>
+         <StackPanel>
+          <TextBlock Text="{DynamicResource UiTraySwitch}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{DynamicResource UiTrayTip}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <Border Background="{DynamicResource Line}" Height="1" Margin="0,19,0,16"/>
+        <TextBlock Text="{DynamicResource UiQuick}" FontWeight="SemiBold" FontSize="18"/>
+        <TextBlock x:Name="PairHint" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,7"/>
+        <WrapPanel>
+         <Button x:Name="TrustCode" Click="TrustClick" Padding="16,7" Margin="0,5,14,0" Background="{DynamicResource Mint}" Foreground="{DynamicResource Base}"/>
+         <Button x:Name="Revoke" Click="RevokeClick" Style="{StaticResource Plain}" Foreground="{DynamicResource Red}" Content="{DynamicResource UiRevoke}" Margin="0,5,0,0"/>
+        </WrapPanel>
+        <Border x:Name="TrustBox" Background="White" HorizontalAlignment="Center" CornerRadius="14" Margin="0,14,0,0" Visibility="Collapsed">
+         <Image x:Name="TrustedQr" Width="212" Height="212" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
+        <DockPanel x:Name="ReturnConsent" Margin="0,18,0,0">
+         <CheckBox x:Name="TrustAudio" DockPanel.Dock="Right" Margin="14,0,0,0" Click="ConsentClick" AutomationProperties.Name="{DynamicResource UiTrustAudio}"/>
+         <StackPanel>
+          <TextBlock Text="{DynamicResource UiTrustAudio}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+          <TextBlock Text="{DynamicResource UiTrustTip}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </StackPanel>
+      </ScrollViewer>
+      <Button HorizontalAlignment="Right" Content="{DynamicResource UiDone}" Click="HidePreferences" Height="36" Padding="24,0" Margin="0,15,0,0"/>
+     </StackPanel>
     </Border>
    </Border>
    <Border Grid.RowSpan="3" x:Name="UpdatesPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -41,6 +42,7 @@ public partial class MainWindow : Window
         test = testMode;
         InitializeComponent();
         InitTheme();
+        InitBackground();
         var area = SystemParameters.WorkArea;
         double scale = Math.Min(1,Math.Min((area.Height - 8) / Height,(area.Width - 8) / Width));
         if (scale > 0) { Width *= scale; Height *= scale; }
@@ -54,7 +56,8 @@ public partial class MainWindow : Window
         PreviewKeyDown += (_,e) =>
         {
             if (e.Key != Key.Escape) return;
-            if (UpdatesPanel.IsVisible) HideUpdates();
+            if (PrefsPanel.IsVisible) DismissPreferences();
+            else if (UpdatesPanel.IsVisible) HideUpdates();
             else Overlay.Visibility = ApoPanel.Visibility = Visibility.Collapsed;
         };
     }
@@ -78,6 +81,7 @@ public partial class MainWindow : Window
         string code = L.Languages.Keys.ElementAt(LanguageChoice.SelectedIndex);
         L.Select(code, !test && code != L.Current);
         TranslateTheme();
+        TranslateBackground();
         Resources["UiAwaiting"] = L.T("Ожидание телефона");
         Resources["UiHowTo"] = L.T("Как подключить");
         Resources["UiMinimize"] = L.T("Свернуть");
@@ -157,6 +161,12 @@ public partial class MainWindow : Window
             string[] lines = File.ReadAllLines(settings);
             if (lines.Length < 3) return;
             if (lines.Length >= 4) savedRoute = lines[3];
+            toTray = lines.ElementAtOrDefault(4) == "1";
+            preferredIp = lines.ElementAtOrDefault(5);
+            preferredSpeaker = lines.ElementAtOrDefault(6);
+            consentFingerprint = lines.ElementAtOrDefault(7);
+            consentSpeaker = lines.ElementAtOrDefault(8);
+            if (lines.Length >= 10) IncludeMic.IsChecked = lines[9] != "0";
             if (int.TryParse(lines[0], out int v)) Volume.Value = Math.Clamp(v,-24,24);
             Gate.IsChecked = lines[1] == "1";
             if (int.TryParse(lines[2], out int b) && b >= 0 && b < buffers.Length) Latency.SelectedIndex = b;
@@ -166,12 +176,16 @@ public partial class MainWindow : Window
 
     internal void Start()
     {
+        if (started || closing) return;
+        started = true;
         if (!test)
         {
             var handle = new WindowInteropHelper(this).Handle;
             HwndSource.FromHwnd(handle)?.AddHook(Message);
             hotkey = RegisterHotKey(handle,ShortcutId,0x4003,0x4D);
             if (!hotkey) Shortcut.Visibility = Visibility.Collapsed;
+            NetworkChange.NetworkAddressChanged += NetworkEvent;
+            if (toTray && !EnsureTray()) toTray = false;
         }
         InitializeDevices();
         timer.Start();
@@ -181,6 +195,7 @@ public partial class MainWindow : Window
     {
         // WM_SETTINGCHANGE / WM_THEMECHANGED. Keep the receiver and audio graph running.
         if (msg is 0x001A or 0x031A) Dispatcher.InvokeAsync(FollowWindows, DispatcherPriority.Background);
+        if (msg == 0x0218 && wp.ToInt32() is 7 or 18) QueueNetworkCheck();
         if (msg == 0x0312 && wp.ToInt32() == ShortcutId)
         { handled = true; ToggleMute(this,new RoutedEventArgs()); }
         return IntPtr.Zero;
@@ -202,18 +217,21 @@ public partial class MainWindow : Window
             outputIndex = Enumerable.Range(0,names.Length).Where(i => i != cable && !DesktopCapture.IsCable(names[i])).ToArray();
             Sources.ItemsSource = outputIndex.Select(i => names[i]).ToArray();
             int preferred = Array.IndexOf(outputIndex,DesktopCapture.DefaultDevice());
+            int saved = Sources.Items.IndexOf(preferredSpeaker);
+            if (saved >= 0) preferred = saved;
             Sources.SelectedIndex = preferred >= 0 ? preferred : outputIndex.Length > 0 ? 0 : -1;
         }
         catch (Exception) { cable = -1; }
         apoName = MixDeckOutput.DeviceName();
         RefreshRouteLabels();
         Routes.SelectedIndex = 0;
-        if (cable >= 0) OpenRoute(false);
+        if (cable >= 0 && (apoName == null || apoName != previousRoute)) OpenRoute(false);
         else audioProblem = apoName==null ? L.T("Откройте «Настройки APO» и выберите микрофон.") : L.T("Выберите микрофон с APO в списке.");
         try { networks = test ? [new Adapter(IPAddress.Loopback,"Loopback",1)] : Adapter.List(); }
         catch { networks = []; }
         Networks.ItemsSource = networks.Select(n => n.Address.ToString()).ToArray();
-        Networks.SelectedIndex = networks.Length > 0 ? 0 : -1;
+        int selected = Array.FindIndex(networks, n => n.Address.ToString() == preferredIp);
+        Networks.SelectedIndex = selected >= 0 ? selected : networks.Length > 0 ? 0 : -1;
         ready = true;
         if (!test && apoName != null && apoName == previousRoute) Routes.SelectedIndex=1;
         Mute.IsEnabled = engine != null;
@@ -259,6 +277,7 @@ public partial class MainWindow : Window
             return;
         }
         OpenRoute(Routes.SelectedIndex==1);
+        SaveSettings();
     }
     private void ApoHelp(object s,RoutedEventArgs e) =>
         ApoPanel.Visibility = ApoPanel.IsVisible ? Visibility.Collapsed : Visibility.Visible;
@@ -305,11 +324,13 @@ public partial class MainWindow : Window
         {
             var adapter = networks[Networks.SelectedIndex];
             Networks.ToolTip = adapter.Name;
-            try { rx = new Receiver(adapter.Address,() => engine); }
+            try { rx = new Receiver(adapter.Address,() => engine, useTrusted: !test, allowPairing: !background); }
             catch (Exception e) { warning = L.F("Не удалось открыть порт 46781 (0x{0:X8}).", e.HResult); }
         }
         else warning = L.T("Подключитесь к локальной сети и обновите устройства.");
         connected = false;
+        if (rx == null && !test) QueueNetworkCheck();
+        RefreshPreferences(false);
         ShowPairing();
         Tick();
     }
@@ -327,6 +348,7 @@ public partial class MainWindow : Window
     }
     private void ShowPairing()
     {
+        if (background) return;
         bool showApk = share != null;
         bool display = rx != null && (!connected || showApk);
         Paired.Visibility = display ? Visibility.Collapsed : Visibility.Visible;
@@ -349,7 +371,13 @@ public partial class MainWindow : Window
         TransferText.Text = showApk ? L.T("К подключению") : connected ? L.T("Отключить телефон") : L.T("Скачать APK на телефон");
         TransferIcon.Text = showApk ? "\uE72B" : connected ? "\uE711" : "\uE896";
     }
-    private void NetworkChanged(object s,SelectionChangedEventArgs e) { if (ready) Restart(); }
+    private void NetworkChanged(object s,SelectionChangedEventArgs e)
+    {
+        if (!ready || Networks.SelectedIndex < 0) return;
+        preferredIp = networks[Networks.SelectedIndex].Address.ToString();
+        SaveSettings();
+        Restart();
+    }
     private void NewCode(object s,RoutedEventArgs e) => Restart();
     private void StopSharing() { share?.Dispose(); share = null; }
     private void TransferClick(object s,RoutedEventArgs e)
@@ -409,6 +437,11 @@ public partial class MainWindow : Window
         bool enable = Listen.IsChecked == true;
         StopCapture();
         if (!enable || rx?.ReturnPath is not {} channel || Sources.SelectedIndex < 0) return;
+        BeginCapture(channel);
+    }
+    private void BeginCapture(Downlink channel)
+    {
+        if (rx?.ReturnPath != channel || Sources.SelectedIndex < 0) return;
         try
         {
             capture = new DesktopCapture(outputIndex[Sources.SelectedIndex],channel.Submit);
@@ -418,7 +451,13 @@ public partial class MainWindow : Window
         catch { warning = L.T("Выход Windows недоступен. Выберите другое устройство."); }
     }
     private void SourceChanged(object s,SelectionChangedEventArgs e)
-    { if (ready && Listen.IsChecked == true) ListenChanged(this,new RoutedEventArgs()); }
+    {
+        if (!ready) return;
+        preferredSpeaker = Sources.SelectedItem as string;
+        if (preferredSpeaker != consentSpeaker) consentFingerprint = consentSpeaker = null;
+        SaveSettings();
+        if (Listen.IsChecked == true) ListenChanged(this,new RoutedEventArgs());
+    }
 
     private static string RateLabel(int rate) => (rate / 1000.0).ToString("0.#") + L.T(" кГц");
     private void Tick()
@@ -429,6 +468,7 @@ public partial class MainWindow : Window
         {
             connected = rate != 0;
             StopSharing(); ShowPairing();
+            RefreshPreferences(false);
             RefreshUpdates();
         }
         if (share != null && Environment.TickCount64 > share.Deadline) { StopSharing(); ShowPairing(); }
@@ -437,6 +477,9 @@ public partial class MainWindow : Window
             if (capture.Error != null) warning = L.T("Звук Windows недоступен. Проверьте выбранное устройство.");
             StopCapture();
         }
+        SessionTick();
+        if (applicationInput?.Error != null) { warning=applicationInput.Error; StopApps(); }
+        if (background) return;
         Listen.IsEnabled = rx?.ReturnPath != null && Sources.SelectedIndex >= 0;
         var peak = engine?.Peak ?? 0;
         VoiceMeter.Level = peak; VoiceHalo.Opacity = Math.Min(1, Math.Sqrt(Math.Max(0, peak)) * 1.6);
@@ -446,7 +489,6 @@ public partial class MainWindow : Window
         bool quiet = muted || rx?.PhoneMuted == true;
         var mixer=engine as MixDeckOutput;
         Apps.IsEnabled = mixer!=null && cable>=0 && apoName?.Contains("CABLE Output",StringComparison.OrdinalIgnoreCase)==false;
-        if (applicationInput?.Error != null) { warning=applicationInput.Error; StopApps(); }
         ApoState.Text = apoName==null ? L.T("Установка доступна прямо в VoxLane, без MixDeck и VB-CABLE.")
             : mixer==null ? L.T("Выберите APO в списке микрофонов, чтобы включить общий вход.")
             : mixer.Mixing ? L.T("Голос после обработки VoxLane поступает в микрофон.")
@@ -497,25 +539,39 @@ public partial class MainWindow : Window
           "VoxLane",MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         InitializeDevices();
     }
-    private void MinimizeWindow(object s,RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void MinimizeWindow(object s,RoutedEventArgs e)
+    {
+        if (toTray) HideToTray();
+        else WindowState = WindowState.Minimized;
+    }
     private void CloseWindow(object s,RoutedEventArgs e) => Close();
     internal void Shutdown()
     {
         if (closing) return;
         closing = true;
+        if (!test) NetworkChange.NetworkAddressChanged -= NetworkEvent;
+        networkTimer.Stop();
+        tray?.Dispose(); tray = null;
         StopUpdates();
         timer.Stop();
         if (hotkey) UnregisterHotKey(new WindowInteropHelper(this).Handle,ShortcutId);
         StopSharing(); StopCapture(); StopApps(); rx?.Dispose(); engine?.Dispose();
-        if (!test)
+        SaveSettings();
+    }
+    private bool SaveSettings()
+    {
+        if (test) return true;
+        try
         {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
-                File.WriteAllLines(settings,[((int)Volume.Value).ToString(),Gate.IsChecked == true ? "1" : "0",Latency.SelectedIndex.ToString(),savedRoute??""]);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
+            string temp = settings + ".new";
+            File.WriteAllLines(temp,[((int)Volume.Value).ToString(),Gate.IsChecked == true ? "1" : "0",
+                Latency.SelectedIndex.ToString(), savedRoute ?? "", toTray ? "1" : "0", preferredIp ?? "",
+                preferredSpeaker ?? "", consentFingerprint ?? "", consentSpeaker ?? "", IncludeMic.IsChecked == true ? "1" : "0"]);
+            File.Move(temp, settings, true);
+            return true;
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 }
 public sealed class LevelMeter : FrameworkElement

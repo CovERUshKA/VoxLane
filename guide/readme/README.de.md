@@ -38,6 +38,14 @@ Danach sucht jede App 15 Sekunden nach dem Start und anschließend alle 6 Stunde
 
 Verwenden Sie Kopfhörer, um Rückkopplungen zwischen PC-Lautsprechern und Smartphone-Mikrofon zu vermeiden. Für das Mikrofon eines Bluetooth-Headsets benötigen Sie Android 12 oder neuer, ein Headset mit Anruffunktion und die Berechtigung **Geräte in der Nähe**. Klangqualität und Verzögerung hängen vom verwendeten Audiomodus unter Android ab.
 
+## Über die Android-Schnelleinstellungen verbinden (optional, 1.3.0)
+
+1. Trennen Sie die Verbindung zum Smartphone. Öffnen Sie in VoxLane auf dem PC die **Einstellungen** und aktivieren Sie **Bei Windows-Anmeldung starten** und **In den Infobereich minimieren**. Wählen Sie unter **Schnellverbindung** die Option **QR-Code erstellen** für einen eigenen Code.
+2. Tippen Sie in VoxLane auf dem Smartphone auf **QR-Code scannen**, scannen Sie diesen Code und wählen Sie **PC merken**. Für Galaxy Buds wählen Sie am PC den Audioausgang des Spiels, erlauben in den Einstellungen für das gespeicherte Smartphone **Windows-Audio übertragen** und aktivieren auf Android **Windows-Audio**.
+3. Tippen Sie einmal auf **Verbinden**, erteilen Sie die Berechtigungen und trennen Sie die Verbindung. Wählen Sie **Schnelleinstellung hinzufügen** (Android 13+) oder fügen Sie VoxLane manuell in den Schnelleinstellungen hinzu. Zum Verbinden tippen Sie auf die Kachel und entsperren bei Bedarf das Smartphone. Erneutes Tippen trennt die Verbindung.
+
+Halten Sie den Code geheim. Wenn sich die IP-Adresse des PCs ändert, scannen Sie den Code aus den PC-Einstellungen erneut. Dort können Sie auch **Zugriff entziehen** wählen. Zum Beenden klicken Sie mit der rechten Maustaste auf das Symbol im Infobereich und wählen **Beenden**.
+
 ## Zusammenspiel mit MixDeck
 
 VoxLane und [MixDeck ab Version 1.3](https://github.com/CovERUshKA/MixDeck/releases/latest) lassen sich getrennt installieren. Beenden Sie ältere MixDeck-Versionen, die den Effekt nur allein verwenden können. Lassen Sie einen bereits eingerichteten v2-Effekt aktiv. Starten Sie beide Programme im selben Windows-Konto mit denselben Rechten, möglichst ohne Administratorrechte.

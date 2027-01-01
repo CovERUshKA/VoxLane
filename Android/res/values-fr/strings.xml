@@ -111,4 +111,26 @@
     <string name="theme_system">Selon le système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="saved_pc">PC enregistré</string>
+    <string name="remember_pc">Mémoriser le PC</string>
+    <string name="replace_pc">Remplacer le PC enregistré</string>
+    <string name="forget_pc">Oublier le PC</string>
+    <string name="pc_save_hint">Enregistrez l’accès sur ce téléphone pour vous connecter sans scanner de nouveau le code.</string>
+    <string name="pc_saved_hint">Laissez VoxLane ouvert sur le PC. Vous pouvez masquer la fenêtre.</string>
+    <string name="pc_forget_hint">Supprimer la connexion de ce téléphone ? Pour révoquer l’accès, ouvrez les paramètres de VoxLane sur le PC.</string>
+    <string name="pc_saved">PC enregistré</string>
+    <string name="pc_forgotten">Connexion supprimée</string>
+    <string name="pc_wait">Veuillez patienter…</string>
+    <string name="pc_read_failed">Impossible de lire la connexion. Touchez « Oublier le PC » et scannez le code QR dans les paramètres de VoxLane sur le PC.</string>
+    <string name="pc_save_failed">Impossible d’enregistrer le PC en toute sécurité. Vous pouvez vous connecter pour une session.</string>
+    <string name="pc_delete_failed">Impossible de supprimer la connexion. Réessayez.</string>
+    <string name="pc_unreachable">Vérifiez le réseau et lancez VoxLane sur le PC. Si l’adresse IP a changé, scannez de nouveau le code QR dans les paramètres de VoxLane sur le PC.</string>
+    <string name="pc_rescan">L’accès ou le certificat a changé. Vérifiez le PC et scannez un nouveau code QR dans les paramètres de VoxLane sur le PC.</string>
+    <string name="tile_add">Ajouter aux réglages rapides</string>
+    <string name="tile_guide">Modifiez les réglages rapides et ajoutez VoxLane. Touchez la tuile pour vous connecter ou vous déconnecter.</string>
+    <string name="tile_added">VoxLane figure dans les réglages rapides</string>
+    <string name="tile_setup">Scannez le code QR dans les paramètres de VoxLane sur le PC et touchez « Mémoriser le PC » pour utiliser la tuile.</string>
+    <string name="tile_permission">Touchez « Se connecter » et accordez les autorisations nécessaires.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Échec de la connexion</string>
 </resources>

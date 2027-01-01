@@ -33,6 +33,7 @@ import io.voxlane.mic.VoxTransport.Failure;
 /** Started only by a visible activity after a user action. No persistent pairing or capture. */
 public final class MicService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
     public static volatile boolean running, connected, muted, denoiseEnabled, listening, headset;
+    static volatile boolean foreground, trustedSession;
     public static volatile int sampleRate;
     public static volatile float peak, pcPeak;
     public static volatile int status = R.string.offline;
@@ -78,10 +79,10 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         }
     }
 
-    public static synchronized void start(Activity activity, String ip, String token,
-                                          String fingerprint, int rate, boolean denoise,
+    static synchronized void start(Activity activity, Pairing pc, int rate, boolean denoise,
                                           boolean listen, boolean headsetMic, boolean startMuted) {
         if (active != null) return;
+        trustedSession = pc.trusted;
         error = "";
         try {
             if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
@@ -91,14 +92,15 @@ public final class MicService extends Service implements SharedPreferences.OnSha
             if (headsetMic && (Build.VERSION.SDK_INT < 31 ||
                     activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED))
                 throw new Failure("bt_required");
-            active = new Session(new VoxTransport.Pairing(ip, token, fingerprint), rate, denoise, listen, headsetMic);
+            active = new Session(new VoxTransport.Pairing(pc.ip, pc.key, pc.fingerprint), rate, denoise, listen, headsetMic);
             listening = listen;
             headset = headsetMic;
             muted = startMuted;
-            host = ip;
+            host = pc.ip;
             running = true;
             status = R.string.joining;
             activity.startForegroundService(new Intent(activity, MicService.class));
+            MicTile.refresh();
         } catch (Failure e) {
             reset(e.getMessage());
         } catch (RuntimeException e) {
@@ -112,6 +114,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         s.cancel();
         peak = 0;
         status = R.string.leaving;
+        MicTile.refresh();
     }
 
     public static synchronized void toggleMute() {
@@ -122,7 +125,9 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         synchronized (s) { s.notifyAll(); }
     }
 
-    public static synchronized void clearError() { if (active == null) error = ""; }
+    public static synchronized void clearError() {
+        if (active == null) { error = ""; MicTile.refresh(); }
+    }
 
     private static synchronized void reset(String message) {
         active = null;
@@ -132,7 +137,8 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         host = "";
         error = message;
         status = R.string.offline;
-        running = false;
+        foreground = running = false;
+        MicTile.refresh();
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -179,6 +185,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         try {
             configureChannel();
             startForeground(NOTICE, notification());
+            foreground = true;
             if (s.listen || s.headsetMic) {
                 unplugged = new BroadcastReceiver() {
                     @Override public void onReceive(Context ctx, Intent i) {
@@ -237,6 +244,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         status = text;
         main.post(() -> {
             if (active == s && !s.cancelled) {
+                MicTile.refresh();
                 try { getSystemService(NotificationManager.class).notify(NOTICE, notification()); }
                 catch (RuntimeException ignored) { } // Notifications can be disabled by the user.
             }

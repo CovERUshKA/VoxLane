@@ -38,6 +38,14 @@ A partir de entonces, cada aplicación busca actualizaciones 15 segundos despué
 
 Usa auriculares para evitar acoples entre los altavoces del PC y el micrófono del móvil. Para usar el micrófono de unos auriculares Bluetooth necesitas Android 12 o posterior, auriculares compatibles con llamadas y permiso para acceder a dispositivos cercanos. La calidad y la latencia dependen de la ruta de audio que utilice Android.
 
+## Conexión con un toque desde Android (opcional, 1.3.0)
+
+1. Con el teléfono desconectado, abre **Ajustes** en VoxLane para Windows. Activa **Iniciar al entrar en Windows** y **Minimizar a la bandeja del sistema**. En **Conexión rápida**, pulsa **Crear código QR** para generar un código independiente.
+2. En VoxLane para Android, pulsa **Escanear código QR**, escanea ese código y elige **Recordar PC**. Para los Galaxy Buds, selecciona en el PC la salida de audio del juego, activa **Enviar audio de Windows** en los ajustes para el teléfono guardado y habilita **Audio de Windows** en Android.
+3. Pulsa **Conectar**, concede los permisos y desconéctate. Pulsa **Añadir a los ajustes rápidos** (Android 13+) o edita los ajustes rápidos para añadir VoxLane manualmente. Toca el botón de VoxLane para conectarte y desbloquea el teléfono si se te pide. Tócalo de nuevo para desconectarte.
+
+No compartas el código. Si cambia la IP del PC, vuelve a escanear el código de los ajustes del PC. Allí también puedes elegir **Revocar acceso**. Para salir, haz clic derecho en el icono de la bandeja y elige **Salir**.
+
 ## Uso con MixDeck
 
 VoxLane y [MixDeck 1.3 o posterior](https://github.com/CovERUshKA/MixDeck/releases/latest) se instalan de forma independiente. Cierra las versiones antiguas de MixDeck que solo admiten un cliente. Si ya tienes el efecto v2 configurado, déjalo activo. Ejecuta las dos aplicaciones con la misma cuenta de Windows y el mismo nivel de permisos, preferiblemente sin privilegios de administrador.

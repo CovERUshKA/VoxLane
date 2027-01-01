@@ -111,4 +111,26 @@
     <string name="theme_system">Systemstandard</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="saved_pc">Gespeicherter PC</string>
+    <string name="remember_pc">PC merken</string>
+    <string name="replace_pc">Gespeicherten PC ersetzen</string>
+    <string name="forget_pc">PC vergessen</string>
+    <string name="pc_save_hint">Speichern Sie den Zugang auf diesem Smartphone, um sich ohne erneutes Scannen zu verbinden.</string>
+    <string name="pc_saved_hint">Lassen Sie VoxLane auf dem PC laufen. Das Fenster darf ausgeblendet sein.</string>
+    <string name="pc_forget_hint">Verbindung von diesem Smartphone löschen? Den Zugriff können Sie in den VoxLane-Einstellungen auf dem PC widerrufen.</string>
+    <string name="pc_saved">PC gespeichert</string>
+    <string name="pc_forgotten">Verbindung entfernt</string>
+    <string name="pc_wait">Bitte warten…</string>
+    <string name="pc_read_failed">Die Verbindung ist nicht lesbar. Wählen Sie „PC vergessen“ und scannen Sie den QR-Code in den VoxLane-Einstellungen auf dem PC.</string>
+    <string name="pc_save_failed">Der PC konnte nicht sicher gespeichert werden. Sie können sich einmalig verbinden.</string>
+    <string name="pc_delete_failed">Die Verbindung ließ sich nicht löschen. Versuchen Sie es erneut.</string>
+    <string name="pc_unreachable">Prüfen Sie das Netzwerk und starten Sie VoxLane auf dem PC. Hat sich die IP geändert, scannen Sie den QR-Code in den VoxLane-Einstellungen auf dem PC erneut.</string>
+    <string name="pc_rescan">Zugriff oder PC-Zertifikat geändert. Prüfen Sie den PC und scannen Sie einen neuen QR-Code in den VoxLane-Einstellungen auf dem PC.</string>
+    <string name="tile_add">Schnelleinstellung hinzufügen</string>
+    <string name="tile_guide">Bearbeiten Sie die Schnelleinstellungen und fügen Sie VoxLane hinzu. Tippen Sie zum Verbinden und Trennen auf die Kachel.</string>
+    <string name="tile_added">VoxLane ist in den Schnelleinstellungen</string>
+    <string name="tile_setup">Scannen Sie den QR-Code in den VoxLane-Einstellungen auf dem PC und wählen Sie „PC merken“, um die Kachel zu nutzen.</string>
+    <string name="tile_permission">Tippen Sie auf „Verbinden“ und erteilen Sie die Berechtigungen.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Verbindung fehlgeschlagen</string>
 </resources>

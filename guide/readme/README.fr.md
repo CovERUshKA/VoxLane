@@ -38,6 +38,14 @@ Chaque application recherche ensuite les mises à jour 15 secondes après le lan
 
 Utilisez des écouteurs pour éviter l’effet Larsen entre les haut-parleurs du PC et le micro du téléphone. Pour utiliser le micro d’un casque Bluetooth, il faut Android 12 ou une version ultérieure, un casque compatible avec les appels et l’autorisation d’accéder aux appareils à proximité. La qualité et la latence dépendent du mode audio utilisé par Android.
 
+## Connexion en un geste depuis Android (facultatif, 1.3.0)
+
+1. Déconnectez le téléphone, puis ouvrez les **Paramètres** de VoxLane sous Windows. Activez **Lancer à l’ouverture de session Windows** et **Réduire dans la zone de notification**. Dans **Connexion rapide**, choisissez **Créer un code QR** pour obtenir un code distinct.
+2. Dans VoxLane sur Android, touchez **Scanner le code QR**, scannez ce code et choisissez **Mémoriser le PC**. Pour les Galaxy Buds, sélectionnez sur le PC la sortie audio du jeu, activez **Transmettre l’audio Windows** dans les paramètres du téléphone enregistré sur le PC et **Son de Windows** sur Android.
+3. Touchez **Se connecter**, accordez les autorisations et déconnectez-vous. Touchez **Ajouter aux réglages rapides** (Android 13+) ou modifiez les réglages rapides pour y ajouter VoxLane. Touchez la tuile pour vous connecter et déverrouillez le téléphone si nécessaire. Touchez-la à nouveau pour vous déconnecter.
+
+Gardez le code secret. Si l’adresse IP du PC change, scannez à nouveau le code des paramètres du PC. Vous pouvez aussi y choisir **Révoquer l’accès**. Pour quitter VoxLane, faites un clic droit sur son icône dans la zone de notification et choisissez **Quitter**.
+
 ## Avec MixDeck
 
 VoxLane et [MixDeck 1.3 ou version ultérieure](https://github.com/CovERUshKA/MixDeck/releases/latest) s’installent séparément. Fermez les anciennes versions de MixDeck qui ne gèrent qu’un seul client. Si l’effet v2 est déjà configuré, laissez-le en place. Lancez les deux applications sous le même compte Windows, avec le même niveau de privilèges, de préférence sans droits d’administrateur.

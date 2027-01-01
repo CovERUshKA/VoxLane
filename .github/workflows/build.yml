@@ -49,6 +49,15 @@ jobs:
           javac -encoding UTF-8 -d classes ../../Android/src/io/voxlane/mic/UpdateProtocol.java UpdateTests.java
           java -cp classes io.voxlane.mic.UpdateTests
 
+      - name: Check camera rotation and decode normal and trusted QR codes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tests/android-scanner/classes
+          javac -encoding UTF-8 -cp 'deps/*' -d tests/android-scanner/classes \
+            Android/src/io/voxlane/mic/{ScannerGeometry,Pairing}.java tests/android-scanner/ScannerTest.java
+          java -cp 'tests/android-scanner/classes:deps/*' io.voxlane.mic.ScannerTest
+
       - name: Record APK hash
         id: digest
         shell: pwsh

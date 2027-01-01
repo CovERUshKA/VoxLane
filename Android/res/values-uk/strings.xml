@@ -111,4 +111,26 @@
     <string name="theme_system">Системна</string>
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
+    <string name="saved_pc">Збережений ПК</string>
+    <string name="remember_pc">Запам’ятати ПК</string>
+    <string name="replace_pc">Замінити збережений ПК</string>
+    <string name="forget_pc">Забути ПК</string>
+    <string name="pc_save_hint">Збережіть доступ на цьому телефоні, щоб підключатися без повторного сканування.</string>
+    <string name="pc_saved_hint">Залиште VoxLane запущеним на ПК. Вікно можна приховати.</string>
+    <string name="pc_forget_hint">Видалити підключення з цього телефона? Щоб відкликати доступ, відкрийте налаштування VoxLane на ПК.</string>
+    <string name="pc_saved">ПК збережено</string>
+    <string name="pc_forgotten">Підключення видалено</string>
+    <string name="pc_wait">Зачекайте…</string>
+    <string name="pc_read_failed">Не вдалося прочитати дані. Натисніть «Забути ПК» і відскануйте QR-код із налаштувань VoxLane на ПК.</string>
+    <string name="pc_save_failed">Не вдалося безпечно зберегти ПК. Можна підключитися на один сеанс.</string>
+    <string name="pc_delete_failed">Не вдалося видалити підключення. Повторіть спробу.</string>
+    <string name="pc_unreachable">Перевірте мережу й запустіть VoxLane на ПК. Якщо IP змінився, знову відскануйте QR-код із налаштувань VoxLane на ПК.</string>
+    <string name="pc_rescan">Доступ або сертифікат ПК змінився. Переконайтеся, що це ваш ПК, і відскануйте новий QR-код із налаштувань VoxLane на ньому.</string>
+    <string name="tile_add">Додати плитку до швидких налаштувань</string>
+    <string name="tile_guide">Відкрийте редагування швидких налаштувань і додайте VoxLane. Натискайте плитку для підключення й відключення.</string>
+    <string name="tile_added">VoxLane є у швидких налаштуваннях</string>
+    <string name="tile_setup">Відскануйте QR-код із налаштувань VoxLane на ПК та натисніть «Запам’ятати ПК», щоб користуватися плиткою.</string>
+    <string name="tile_permission">Натисніть «Підключитися» та надайте дозволи.</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">Помилка підключення</string>
 </resources>

@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../../VoxLane/Receiver.cs" Link="Receiver.cs" /></ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <Compile Include="../../VoxLane/Receiver.cs" Link="Receiver.cs" />
+    <Compile Include="../../VoxLane/TrustedReceiver.cs" Link="TrustedReceiver.cs" />
+  </ItemGroup>
   <ItemGroup><Compile Include="../../VoxLane/L.cs" Link="L.cs" /></ItemGroup></Project>

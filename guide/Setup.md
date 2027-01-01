@@ -20,6 +20,10 @@ Use a private network that allows devices to talk to each other on TCP 46781. Se
 
 ## Removal / Удаление
 
+If you enabled startup or quick connection, turn off startup and revoke the trusted code in Windows Settings inside VoxLane. Forget the PC on Android. Use **Exit** from the tray menu before removing the Windows app.
+
+Если включали автозапуск или быстрое подключение, отключите автозапуск и отзовите доступ в настройках VoxLane на ПК. На телефоне нажмите «Забыть ПК». Перед удалением приложения выберите «Выйти» в меню значка в трее.
+
 Close the applications and any audio sessions. To remove the effect, use the app's microphone effect settings and confirm the audio restart. Keep the effect if another app still needs it. Uninstall MSI packages in Windows Settings or remove the portable executable. Android can be uninstalled separately.
 
 Закройте приложения и звонки. Для удаления общего эффекта откройте «Настройки APO» и подтвердите перезапуск звука. Если эффект нужен второй программе, оставьте его. Программы, установленные через MSI, удаляются в параметрах Windows. Переносимый EXE и Android-приложение удаляются отдельно.

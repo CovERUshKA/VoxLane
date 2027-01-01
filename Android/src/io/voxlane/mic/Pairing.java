@@ -6,22 +6,33 @@ import java.util.regex.Pattern;
 /** QR codes are data only. Never resolve hostnames, open URLs or pass them to another app. */
 final class Pairing {
     private static final Pattern CODE = Pattern.compile(
-        "voxlane://pair[?]ip=([0-9.]{7,15})&key=([a-f0-9]{32})&fp=([a-f0-9]{64})");
+        "voxlane://(pair|trusted)[?]ip=([0-9.]{7,15})&key=([a-f0-9]{32})&fp=([a-f0-9]{64})");
     final String ip;
     final String key;
     final String fingerprint;
+    final boolean trusted;
 
     Pairing(String ip, String key, String fingerprint) {
+        this(ip, key, fingerprint, false);
+    }
+
+    private Pairing(String ip, String key, String fingerprint, boolean trusted) {
         this.ip = ip;
         this.key = key;
         this.fingerprint = fingerprint;
+        this.trusted = trusted;
     }
 
     static Pairing parse(String text) {
         if (text == null || text.length() > 160) return null;
         Matcher m = CODE.matcher(text);
-        if (!m.matches() || !local(m.group(1))) return null;
-        return new Pairing(m.group(1), m.group(2), m.group(3));
+        if (!m.matches() || !local(m.group(2))) return null;
+        return new Pairing(m.group(2), m.group(3), m.group(4), "trusted".equals(m.group(1)));
+    }
+
+    String trustedCode() {
+        if (!trusted) throw new IllegalStateException();
+        return "voxlane://trusted?ip=" + ip + "&key=" + key + "&fp=" + fingerprint;
     }
 
     static boolean local(String ip) {

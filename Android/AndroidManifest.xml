@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.voxlane.mic" android:versionCode="6" android:versionName="1.2.1">
+    package="io.voxlane.mic" android:versionCode="7" android:versionName="1.3.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -31,6 +31,17 @@
             </intent-filter>
         </activity>
         <activity android:name=".ScannerActivity" android:exported="false"/>
+        <activity android:name=".TileStartActivity" android:exported="false"
+            android:taskAffinity="io.voxlane.mic.tile" android:noHistory="true"
+            android:excludeFromRecents="true"/>
+        <service android:name=".MicTile" android:label="@string/tile_label"
+            android:icon="@drawable/ic_tile" android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/>
+        </service>
         <provider android:name=".UpdateProvider" android:authorities="io.voxlane.mic.update"
             android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".MicService" android:exported="false"

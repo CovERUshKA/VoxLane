@@ -111,4 +111,26 @@
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
+    <string name="saved_pc">已保存的电脑</string>
+    <string name="remember_pc">记住电脑</string>
+    <string name="replace_pc">替换已保存的电脑</string>
+    <string name="forget_pc">忘记电脑</string>
+    <string name="pc_save_hint">在这台手机上保存连接信息，下次无需重新扫码即可连接。</string>
+    <string name="pc_saved_hint">请保持电脑版 VoxLane 运行。可以隐藏窗口。</string>
+    <string name="pc_forget_hint">要从这台手机删除连接信息吗？如需撤销访问权限，请在电脑上打开 VoxLane 设置。</string>
+    <string name="pc_saved">已保存电脑</string>
+    <string name="pc_forgotten">已删除连接信息</string>
+    <string name="pc_wait">请稍候…</string>
+    <string name="pc_read_failed">无法读取连接信息。请点按“忘记电脑”，再扫描电脑版 VoxLane 设置中的二维码。</string>
+    <string name="pc_save_failed">无法安全地保存电脑，仍可进行单次连接。</string>
+    <string name="pc_delete_failed">无法删除连接信息，请重试。</string>
+    <string name="pc_unreachable">请检查网络并在电脑上启动 VoxLane。如果 IP 地址已更改，请重新扫描电脑版 VoxLane 设置中的二维码。</string>
+    <string name="pc_rescan">访问权限或电脑证书已更改。请确认这是你的电脑，再扫描电脑版 VoxLane 设置中的新二维码。</string>
+    <string name="tile_add">添加到快捷设置</string>
+    <string name="tile_guide">编辑快捷设置并添加 VoxLane。点按图块即可连接或断开。</string>
+    <string name="tile_added">VoxLane 已在快捷设置中</string>
+    <string name="tile_setup">要使用快捷设置图块，请扫描电脑版 VoxLane 设置中的二维码，然后点按“记住电脑”。</string>
+    <string name="tile_permission">请点按“连接”并授予所需权限。</string>
+    <string name="tile_label">VoxLane</string>
+    <string name="tile_error">连接失败</string>
 </resources>
