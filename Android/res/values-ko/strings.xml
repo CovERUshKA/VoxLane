@@ -107,4 +107,8 @@
     <string name="update_invalid">업데이트를 검증할 수 없어 설치를 차단했습니다.</string>
     <string name="update_error">설치가 완료되지 않았습니다. 업데이트를 다시 확인하세요.</string>
     <string name="update_discard">다운로드한 업데이트 삭제</string>
+    <string name="theme">테마</string>
+    <string name="theme_system">시스템 설정 따르기</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
 </resources>

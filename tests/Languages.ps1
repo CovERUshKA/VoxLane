@@ -24,12 +24,17 @@ try {
         }
     }
     $base = ([xml](Get-Content Android/res/values/strings.xml -Raw)).resources.string.name
-    foreach ($folder in Get-ChildItem Android/res/values* -Directory) {
+    # Qualifier-only folders such as values-night may provide colors without a locale.
+    $locales = @(Get-ChildItem Android/res/values* -Directory | Where-Object { Test-Path "$($_.FullName)/strings.xml" })
+    foreach ($folder in $locales) {
         $labels = ([xml](Get-Content "$($folder.FullName)/strings.xml" -Raw)).resources.string
         if ((Compare-Object $base $labels.name) -or ($labels | Where-Object { !$_.InnerText.Trim() })) {
             throw "Check resources in $folder"
         }
     }
-    if ((Get-ChildItem Android/res/values* -Directory).Count -ne 10) { throw 'Expected ten Android locales.' }
+    if ($locales.Count -ne 10) { throw 'Expected ten Android locales.' }
+    $day = ([xml](Get-Content Android/res/values/colors.xml -Raw)).resources.color.name
+    $night = ([xml](Get-Content Android/res/values-night/colors.xml -Raw)).resources.color.name
+    if (Compare-Object $day $night) { throw 'Android palettes must define the same colors.' }
     "Verified 10 languages, $($available.Count) Windows messages and $($base.Count) Android resources."
 } finally { Pop-Location }

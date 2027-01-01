@@ -107,4 +107,8 @@
     <string name="update_invalid">No se pudo verificar la actualización. Se ha bloqueado la instalación.</string>
     <string name="update_error">La instalación no se completó. Vuelve a buscar actualizaciones.</string>
     <string name="update_discard">Eliminar la actualización descargada</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Del sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
 </resources>

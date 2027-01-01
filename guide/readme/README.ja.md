@@ -10,6 +10,8 @@ Windows 版、Android 版、ウェブサイトはシステムの言語に合わ�
 
 <img src="../../docs/assets/screens/ja/windows.png" width="72%" alt="Windows 版のマイク調整とステレオ音声の送信設定"> <img src="../../docs/assets/screens/ja/android.png" width="23%" alt="Android 版の接続画面とマイクの選択欄">
 
+**外観。** アプリやサイトの上部でテーマを選べます。モニターはシステム設定に従い、太陽はライト、月はダークに切り替えます。設定は各アプリとブラウザに個別に保存されます。 Android では上部のテーマアイコンをタップするか、更新の近くにあるテーマ設定を開きます。
+
 ## ダウンロード
 
 | 対象 | ファイル |

@@ -10,6 +10,8 @@ Las aplicaciones de Windows y Android y el sitio web usan el idioma del sistema.
 
 <img src="../../docs/assets/screens/es/windows.png" width="72%" alt="Controles de voz y envío de audio estéreo al móvil en VoxLane para Windows"> <img src="../../docs/assets/screens/es/android.png" width="23%" alt="Conexión y selección del micrófono en VoxLane para Android">
 
+**Apariencia.** Elige el tema en la parte superior de la aplicación o del sitio. El monitor sigue al sistema, el sol activa el tema claro y la luna, el oscuro. Cada aplicación y el navegador guardan su propia elección. En Android, toca el icono del tema en la cabecera o busca la opción junto a las actualizaciones.
+
 ## Descargas
 
 | Dispositivo | Elige una opción |

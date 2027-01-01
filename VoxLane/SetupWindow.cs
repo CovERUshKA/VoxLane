@@ -24,20 +24,20 @@ internal sealed class SetupWindow : Window
         Margin = new Thickness(0, 7, 0, 7)
     };
 
-    public SetupWindow(Window owner, Action pause)
+    public SetupWindow(MainWindow owner, Action pause)
     {
         Owner = owner;
         this.pause = pause;
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/VoxLane;component/Styles.xaml", UriKind.Relative) });
-        Brush Color(string key) => (Brush)FindResource(key);
+        Palette.Apply(this, owner.DarkTheme);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Title = L.T("VoxLane  ·  Системный эффект микрофона");
         Width = Math.Min(556, SystemParameters.WorkArea.Width - 16);
         MaxHeight = SystemParameters.WorkArea.Height - 16;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
-        Background = Color("Base");
-        Foreground = Color("Ink");
+        SetResourceReference(BackgroundProperty, "Base");
+        SetResourceReference(ForegroundProperty, "Ink");
         FontFamily = new FontFamily("Segoe UI");
         ShowInTaskbar = false;
         var body = new StackPanel { Margin = new Thickness(24,18,24,22) };
@@ -45,17 +45,19 @@ internal sealed class SetupWindow : Window
         body.Children.Add(new TextBlock { Text = L.T("Микрофон для игры"), FontSize = 22, FontWeight = FontWeights.SemiBold });
         body.Children.Add(Paragraph(L.T("VoxLane добавит голос телефона в существующий вход Windows через встроенный эффект MixDeckMic v2. Отдельные программы не требуются.")));
         var row = new Grid { Margin = new Thickness(0,5,0,4) };
-        row.Children.Add(new TextBlock { Text = L.T("Устройство записи"), Foreground = Color("Sub"), FontSize = 14 });
+        var label = new TextBlock { Text = L.T("Устройство записи"), FontSize = 14 };
+        label.SetResourceReference(TextBlock.ForegroundProperty, "Sub");
+        row.Children.Add(label);
         refresh.HorizontalAlignment = HorizontalAlignment.Right;
         refresh.Style = (Style)FindResource("Plain");
-        refresh.Foreground = Color("Lilac");
+        refresh.SetResourceReference(ForegroundProperty, "Lilac");
         row.Children.Add(refresh);
         body.Children.Add(row);
         body.Children.Add(inputs);
         reason.MinHeight = 46;
         body.Children.Add(reason);
         var notice = Paragraph(L.T("Закройте игры, звонки и MixDeck. После подтверждения Windows Audio перезапустится у всех пользователей, а телефон потребуется подключить заново. Удаление отключит общий эффект и для других программ."));
-        notice.Foreground = Color("Red");
+        notice.SetResourceReference(TextBlock.ForegroundProperty, "Red");
         body.Children.Add(notice);
         body.Children.Add(Paragraph(L.T("Потребуются права администратора той же учётной записи Windows.")));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0,12,0,0) };
@@ -86,10 +88,10 @@ internal sealed class SetupWindow : Window
         var device = inputs.SelectedItem as ApoSetup.Input;
         inputs.ToolTip = device?.Name;
         action.Content = device?.Attached == true ? L.T("Удалить эффект") : L.T("Установить эффект");
-        action.Background = (Brush)FindResource(device?.Attached == true ? "Red" : "Mint");
-        action.Foreground = (Brush)FindResource("Base");
+        action.SetResourceReference(BackgroundProperty, device?.Attached == true ? "Red" : "Mint");
+        action.SetResourceReference(ForegroundProperty, "Base");
         action.IsEnabled = device?.Allowed == true;
-        reason.Foreground = (Brush)FindResource(action.IsEnabled ? "Mint" : "Sub");
+        reason.SetResourceReference(TextBlock.ForegroundProperty, action.IsEnabled ? "Mint" : "Sub");
         reason.Text = device?.Reason ?? L.T("Нет активных устройств записи. Подключите микрофон или включите его в настройках звука Windows.");
     }
 

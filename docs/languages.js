@@ -1,6 +1,10 @@
 // [[text]] labels the existing link. {keys} keeps the keyboard shortcut in the sentence.
 const voxLanguages = {
   "en": {
+    "theme": "Site theme",
+    "themeSystem": "Use system theme",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
     "title": "VoxLane — Android microphone for Windows",
     "language": "Site language",
     "auto": "System language",
@@ -57,6 +61,10 @@ const voxLanguages = {
     "close": "Close"
   },
   "ru": {
+    "theme": "Тема сайта",
+    "themeSystem": "Как в системе",
+    "themeLight": "Светлая тема",
+    "themeDark": "Тёмная тема",
     "title": "VoxLane — микрофон телефона для ПК",
     "language": "Язык сайта",
     "auto": "Как в системе",
@@ -113,6 +121,10 @@ const voxLanguages = {
     "close": "Закрыть"
   },
   "de": {
+    "theme": "Darstellung",
+    "themeSystem": "Systemeinstellung übernehmen",
+    "themeLight": "Helles Design",
+    "themeDark": "Dunkles Design",
     "title": "VoxLane – Android-Mikrofon für Windows",
     "language": "Sprache der Website",
     "auto": "Systemsprache",
@@ -169,6 +181,10 @@ const voxLanguages = {
     "close": "Schließen"
   },
   "es": {
+    "theme": "Tema del sitio",
+    "themeSystem": "Usar el tema del sistema",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema oscuro",
     "title": "VoxLane — micrófono Android para Windows",
     "language": "Idioma del sitio",
     "auto": "Idioma del sistema",
@@ -225,6 +241,10 @@ const voxLanguages = {
     "close": "Cerrar"
   },
   "fr": {
+    "theme": "Thème du site",
+    "themeSystem": "Suivre le système",
+    "themeLight": "Thème clair",
+    "themeDark": "Thème sombre",
     "title": "VoxLane — micro Android pour Windows",
     "language": "Langue du site",
     "auto": "Langue du système",
@@ -281,6 +301,10 @@ const voxLanguages = {
     "close": "Fermer"
   },
   "pt-BR": {
+    "theme": "Tema do site",
+    "themeSystem": "Usar tema do sistema",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema escuro",
     "title": "VoxLane — microfone Android para Windows",
     "language": "Idioma do site",
     "auto": "Idioma do sistema",
@@ -337,6 +361,10 @@ const voxLanguages = {
     "close": "Fechar"
   },
   "uk": {
+    "theme": "Тема сайту",
+    "themeSystem": "Як у системі",
+    "themeLight": "Світла тема",
+    "themeDark": "Темна тема",
     "title": "VoxLane — мікрофон телефона для ПК",
     "language": "Мова сайту",
     "auto": "Мова системи",
@@ -393,6 +421,10 @@ const voxLanguages = {
     "close": "Закрити"
   },
   "zh-CN": {
+    "theme": "网站主题",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色主题",
+    "themeDark": "深色主题",
     "title": "VoxLane — 把安卓手机变成电脑麦克风",
     "language": "网站语言",
     "auto": "跟随系统",
@@ -449,6 +481,10 @@ const voxLanguages = {
     "close": "关闭"
   },
   "ja": {
+    "theme": "サイトのテーマ",
+    "themeSystem": "システム設定に合わせる",
+    "themeLight": "ライトテーマ",
+    "themeDark": "ダークテーマ",
     "title": "VoxLane — Android スマホを PC のマイクに",
     "language": "表示言語",
     "auto": "システムの言語",
@@ -505,6 +541,10 @@ const voxLanguages = {
     "close": "閉じる"
   },
   "ko": {
+    "theme": "웹사이트 테마",
+    "themeSystem": "시스템 설정 사용",
+    "themeLight": "라이트 테마",
+    "themeDark": "다크 테마",
     "title": "VoxLane — 안드로이드 휴대폰을 PC 마이크로",
     "language": "사이트 언어",
     "auto": "시스템 언어",

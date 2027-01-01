@@ -10,6 +10,8 @@ Windows 앱, Android 앱, 웹사이트는 시스템 언어를 따릅니다. 한�
 
 <img src="../../docs/assets/screens/ko/windows.png" width="72%" alt="Windows 마이크 조절 및 스테레오 오디오 전송 설정"> <img src="../../docs/assets/screens/ko/android.png" width="23%" alt="Android 마이크 제어 및 PC 오디오 수신 화면">
 
+**화면 테마.** 앱이나 사이트 상단에서 테마를 선택할 수 있습니다. 모니터는 시스템 설정, 해는 라이트 모드, 달은 다크 모드입니다. 앱과 브라우저는 각각 선택한 테마를 기억합니다. Android에서는 상단의 테마 아이콘을 누르거나 업데이트 옆의 테마 설정을 여세요.
+
 ## 다운로드
 
 | 대상 | 파일 |

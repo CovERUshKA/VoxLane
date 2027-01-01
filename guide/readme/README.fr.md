@@ -10,6 +10,8 @@ Les applications Windows et Android et le site web reprennent la langue du syst�
 
 <img src="../../docs/assets/screens/fr/windows.png" width="72%" alt="Réglages du micro et envoi du son stéréo au téléphone dans VoxLane pour Windows"> <img src="../../docs/assets/screens/fr/android.png" width="23%" alt="Connexion et choix du micro dans VoxLane pour Android">
 
+**Apparence.** Choisissez le thème en haut de l’application ou du site. L’écran suit le système, le soleil active le thème clair et la lune le thème sombre. Chaque application et le navigateur enregistrent leur propre choix. Sur Android, touchez l’icône du thème en haut de l’écran ou ouvrez le réglage près des mises à jour.
+
 ## Téléchargements
 
 | Appareil | Fichier à choisir |

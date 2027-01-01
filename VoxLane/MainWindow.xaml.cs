@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     {
         test = testMode;
         InitializeComponent();
+        InitTheme();
         var area = SystemParameters.WorkArea;
         double scale = Math.Min(1,Math.Min((area.Height - 8) / Height,(area.Width - 8) / Width));
         if (scale > 0) { Width *= scale; Height *= scale; }
@@ -76,6 +77,7 @@ public partial class MainWindow : Window
         if (LanguageChoice.SelectedIndex < 0) return;
         string code = L.Languages.Keys.ElementAt(LanguageChoice.SelectedIndex);
         L.Select(code, !test && code != L.Current);
+        TranslateTheme();
         Resources["UiAwaiting"] = L.T("Ожидание телефона");
         Resources["UiHowTo"] = L.T("Как подключить");
         Resources["UiMinimize"] = L.T("Свернуть");
@@ -177,6 +179,8 @@ public partial class MainWindow : Window
     }
     private IntPtr Message(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)
     {
+        // WM_SETTINGCHANGE / WM_THEMECHANGED. Keep the receiver and audio graph running.
+        if (msg is 0x001A or 0x031A) Dispatcher.InvokeAsync(FollowWindows, DispatcherPriority.Background);
         if (msg == 0x0312 && wp.ToInt32() == ShortcutId)
         { handled = true; ToggleMute(this,new RoutedEventArgs()); }
         return IntPtr.Zero;
@@ -291,7 +295,6 @@ public partial class MainWindow : Window
         try { applicationInput=new ApplicationInput(cable); warning=""; }
         catch { StopApps(); warning=L.T("Не удалось подключить CABLE Input к общему микшеру."); }
     }
-    private Brush ColorOf(string name) => (Brush)FindResource(name);
     private void Restart()
     {
         StopSharing();
@@ -341,8 +344,8 @@ public partial class MainWindow : Window
         PeerName.Text = connected ? L.T("Телефон подключён") : L.T("Нет соединения");
         PeerIp.Text = connected ? "Android   ·   "+rx?.Peer : L.T("Проверьте локальную сеть");
         PairIcon.Text = connected ? "\uE8EA" : "\uE783";
-        Transfer.Background = ColorOf(connected ? "Soft" : "Mint");
-        Transfer.Foreground = ColorOf(connected ? "Red" : "Base");
+        Transfer.SetResourceReference(BackgroundProperty, connected ? "Soft" : "Mint");
+        Transfer.SetResourceReference(ForegroundProperty, connected ? "Red" : "Base");
         TransferText.Text = showApk ? L.T("К подключению") : connected ? L.T("Отключить телефон") : L.T("Скачать APK на телефон");
         TransferIcon.Text = showApk ? "\uE72B" : connected ? "\uE711" : "\uE896";
     }
@@ -389,7 +392,8 @@ public partial class MainWindow : Window
         MuteText.Text = engine is MixDeckOutput ? muted ? L.T("Включить голос телефона") : L.T("Выключить голос телефона")
              : muted ? L.T("Включить микрофон") : L.T("Выключить микрофон");
         MuteIcon.Text = muted ? "\uE720" : "\uE74F";
-        MuteIcon.Foreground = MuteText.Foreground = ColorOf(muted ? "Mint" : "Ink");
+        MuteIcon.SetResourceReference(TextBlock.ForegroundProperty, muted ? "Mint" : "Ink");
+        MuteText.SetResourceReference(TextBlock.ForegroundProperty, muted ? "Mint" : "Ink");
     }
 
     private void StopCapture()
@@ -451,7 +455,9 @@ public partial class MainWindow : Window
         if (headline != state)
         {
             Status.Text = headline = state;
-            Status.Foreground = Led.Fill = ColorOf(connected ? quiet ? "Red" : "Mint" : "Lilac");
+            string color = connected ? quiet ? "Red" : "Mint" : "Lilac";
+            Status.SetResourceReference(TextBlock.ForegroundProperty, color);
+            Led.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, color);
         }
         MicState.Text = rx?.PhoneMuted == true ? L.T("Выключен на телефоне") : connected ? RateLabel(rate) + L.T("  ·  моно") : L.T("Телефон → ПК");
         SystemInfo.Text = Sources.SelectedIndex < 0 ? L.T("Не найдено устройство воспроизведения.")
@@ -459,7 +465,7 @@ public partial class MainWindow : Window
             : rx?.ReturnPath == null ? L.T("Включите «Звук Windows» в приложении до подключения.")
             : capture == null ? L.T("Выберите выход игры и включите переключатель справа.")
             : L.T("Передача на телефон  ·  48 кГц  ·  стерео  ·  Звук дублируется");
-        SystemInfo.Foreground = ColorOf(capture != null ? "Lilac" : "Sub");
+        SystemInfo.Foreground = (Brush)FindResource(capture != null ? "Lilac" : "Sub");
         string issue = engine?.Error ?? (warning != "" ? warning : audioProblem != "" ? audioProblem : rx?.Error ?? "");
         string line = L.T(issue);
         if (line == "" && share != null)
@@ -474,11 +480,11 @@ public partial class MainWindow : Window
             line = "TLS  ·  " + L.T("Буфер") + $" {engine?.QueuedMs ?? 0}" + L.T(" мс") + "  ·  " + L.T("Звук Windows") + " " + (capture == null ? L.T("выключен") : L.T("включён"));
         else if (line == "" && Networks.SelectedIndex >= 0)
             line = L.T("Локальная сеть  ·  TLS") + "  ·  " + networks[Networks.SelectedIndex].Name;
-        Foot.Foreground = ColorOf(issue.Length == 0 ? "Sub" : "Red");
+        Foot.Foreground = (Brush)FindResource(issue.Length == 0 ? "Sub" : "Red");
         Foot.Text = line;
         Foot.ToolTip = line;
     }
-    private void HeaderDown(object s,MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed && !LanguageChoice.IsMouseOver) DragMove(); }
+    private void HeaderDown(object s,MouseButtonEventArgs e) { if (e.ButtonState == MouseButtonState.Pressed && !LanguageChoice.IsMouseOver && !ThemeChoice.IsMouseOver) DragMove(); }
     private void Help(object s,RoutedEventArgs e) => Overlay.Visibility = Overlay.IsVisible ? Visibility.Collapsed : Visibility.Visible;
     private void OpenSound(object s,RoutedEventArgs e)
     {
@@ -515,8 +521,6 @@ public partial class MainWindow : Window
 public sealed class LevelMeter : FrameworkElement
 {
     private int on;
-    private static Brush B(string hex) { var b = (SolidColorBrush)new BrushConverter().ConvertFrom(hex)!; b.Freeze(); return b; }
-    private static readonly Brush Empty = B("#D4D8F1"), Mint = B("#4744ED"), Lilac = B("#1A8B83"), Amber = B("#F7932C"), Red = B("#C63C50");
     public bool Purple { get; set; }
     public double Level
     {
@@ -528,9 +532,13 @@ public sealed class LevelMeter : FrameworkElement
     }
     protected override void OnRender(DrawingContext dc)
     {
+        var empty = (Brush)FindResource("Meter");
+        var active = (Brush)FindResource(Purple ? "Audio" : "Mint");
+        var amber = (Brush)FindResource("Loud");
+        var red = (Brush)FindResource("Clip");
         double size = (ActualWidth + 3)/50;
         for (int i=0;i<50;i++)
-            dc.DrawRoundedRectangle(i>=on ? Empty : i>=48 ? Red : i>=43 ? Amber : Purple ? Lilac : Mint,
+            dc.DrawRoundedRectangle(i>=on ? empty : i>=48 ? red : i>=43 ? amber : active,
                 null,new Rect(i*size,0,Math.Max(0,size-3),ActualHeight),1.6,1.6);
     }
 }

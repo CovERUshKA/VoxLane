@@ -1,5 +1,10 @@
 # Releases
 
+## 1.2.0
+
+- Choose System, Light or Dark on Windows, Android and the website. System follows changes on the device. Manual choices are saved separately on each device and in each browser.
+- Theme controls support all ten interface languages. Changing the theme does not require reconnecting the phone.
+
 ## 1.1.1
 
 - Android keeps download sizes as 64-bit values and parses SHA-256 manifest entries in a single pass. Added tests for size limits, whitespace and incomplete entries.

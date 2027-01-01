@@ -107,4 +107,8 @@
     <string name="update_invalid">The update could not be verified. Installation was blocked.</string>
     <string name="update_error">Installation did not finish. Check for updates again.</string>
     <string name="update_discard">Delete downloaded update</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

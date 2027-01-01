@@ -107,4 +107,8 @@
     <string name="update_invalid">アップデートを検証できなかったため、インストールをブロックしました。</string>
     <string name="update_error">インストールが完了しませんでした。もう一度アップデートを確認してください。</string>
     <string name="update_discard">ダウンロードしたファイルを削除</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_system">システム設定に従う</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
 </resources>

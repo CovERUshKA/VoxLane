@@ -29,6 +29,13 @@ public partial class App : System.Windows.Application
             try
             {
                 var test = new MainWindow(true);
+                bool systemDark = test.DarkTheme;
+                test.ThemeChoice.SelectedIndex = (int)Appearance.Light;
+                if (test.DarkTheme) throw new InvalidOperationException();
+                test.ThemeChoice.SelectedIndex = (int)Appearance.Dark;
+                if (!test.DarkTheme) throw new InvalidOperationException();
+                test.ThemeChoice.SelectedIndex = (int)Appearance.System;
+                if (test.DarkTheme != systemDark) throw new InvalidOperationException();
                 using var apk = typeof(App).Assembly.GetManifestResourceStream("VoxLane.apk");
                 using var module = typeof(App).Assembly.GetManifestResourceStream("MixDeckMic.dll");
                 var devices = AudioEngine.Devices();

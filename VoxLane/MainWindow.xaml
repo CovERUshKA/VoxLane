@@ -3,44 +3,56 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:VoxLane"
  Title="VoxLane" Width="942" Height="690" WindowStartupLocation="CenterScreen" WindowStyle="None"
- ResizeMode="CanMinimize" Background="#EFF1FD" Foreground="#181934" FontFamily="Segoe UI" FontSize="15"
+ ResizeMode="CanMinimize" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="15"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Icon="VoxLane.ico">
  <WindowChrome.WindowChrome>
   <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"/>
  </WindowChrome.WindowChrome>
  <Window.Resources><ResourceDictionary Source="Styles.xaml"/></Window.Resources>
  <Viewbox Stretch="Uniform">
-  <Grid Width="942" Height="690" x:Name="Page" Background="#EFF1FD">
+  <Grid Width="942" Height="690" x:Name="Page" Background="{DynamicResource CanvasBrush}">
    <Grid.RowDefinitions>
     <RowDefinition Height="80"/>
     <RowDefinition Height="*"/>
     <RowDefinition Height="54"/>
    </Grid.RowDefinitions>
    <Grid x:Name="HeaderRow" Margin="24,0,14,0" Background="Transparent" MouseLeftButtonDown="HeaderDown">
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-     <Border CornerRadius="13" Background="{StaticResource Mint}" Width="40" Height="40">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid Margin="0,0,10,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border CornerRadius="13" Background="{DynamicResource Mint}" Width="40" Height="40">
       <Canvas Width="24" Height="26">
-       <Rectangle Canvas.Left="7" Canvas.Top="0" Width="10" Height="16" RadiusX="5" RadiusY="5" Fill="White"/>
-       <Path Stroke="White" Data="M3,11 V11.5 A9,9 0 0 0 21,11.5 V11 M12,21 V25 M8,25 H16" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       <Rectangle Canvas.Left="7" Canvas.Top="0" Width="10" Height="16" RadiusX="5" RadiusY="5" Fill="{DynamicResource Base}"/>
+       <Path Stroke="{DynamicResource Base}" Data="M3,11 V11.5 A9,9 0 0 0 21,11.5 V11 M12,21 V25 M8,25 H16" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
       </Canvas>     </Border>
-     <TextBlock Text="VoxLane" FontSize="25" FontWeight="SemiBold" Margin="12,0,0,3"/>
-     <Border Margin="18,2,0,0" CornerRadius="15" Background="#FFFFFF" Height="30" Padding="12,0">
-      <StackPanel Orientation="Horizontal">
-       <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Lilac}"/>
-       <TextBlock x:Name="Status" MaxWidth="192" TextTrimming="CharacterEllipsis" Margin="8,0,0,1" Text="{DynamicResource UiAwaiting}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Lilac}"/>
-      </StackPanel>
+     <TextBlock Grid.Column="1" Text="VoxLane" FontSize="25" FontWeight="SemiBold" Margin="12,0,0,3"/>
+     <Border Grid.Column="2" Margin="18,2,0,0" CornerRadius="15" Background="{DynamicResource Base}" Height="30" Padding="12,0" HorizontalAlignment="Left">
+      <Grid>
+       <Ellipse x:Name="Led" Width="7" Height="7" Fill="{DynamicResource Lilac}" HorizontalAlignment="Left"/>
+       <TextBlock x:Name="Status" MaxWidth="192" TextTrimming="CharacterEllipsis" Margin="15,0,0,1" Text="{DynamicResource UiAwaiting}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Lilac}"/>
+      </Grid>
      </Border>
-    </StackPanel>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-     <Button x:Name="UpdatesButton" Height="34" Margin="0,0,10,0" Padding="11,4" Click="OpenUpdates" Background="White">
+    </Grid>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button x:Name="UpdatesButton" Height="34" Margin="0,0,10,0" Padding="11,4" Click="OpenUpdates" Background="{DynamicResource Base}">
       <StackPanel Orientation="Horizontal">
        <TextBlock x:Name="UpdateIcon" FontFamily="Segoe MDL2 Assets" FontSize="15" Text="&#xE895;" Margin="0,1,7,0"/>
        <TextBlock x:Name="UpdateLabel" FontSize="13"/>
       </StackPanel>
      </Button>
-     <ComboBox x:Name="LanguageChoice" Width="132" Height="33" Margin="0,0,12,0" ToolTip="{DynamicResource UiLanguage}" SelectionChanged="ChangeLanguage" />
+     <ComboBox x:Name="ThemeChoice" Tag="Theme" Width="58" Height="33" Margin="0,0,8,0" SelectionChanged="ChooseTheme">
+      <ComboBox.ItemTemplate>
+       <DataTemplate>
+        <StackPanel Orientation="Horizontal" MinWidth="130">
+         <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0"/>
+         <TextBlock Text="{Binding Name}"/>
+        </StackPanel>
+       </DataTemplate>
+      </ComboBox.ItemTemplate>
+     </ComboBox>
+     <ComboBox x:Name="LanguageChoice" Width="126" Height="33" Margin="0,0,12,0" ToolTip="{DynamicResource UiLanguage}" SelectionChanged="ChangeLanguage" />
      <Button Content="{DynamicResource UiHowTo}" Style="{StaticResource Plain}" Click="Help" Margin="0,0,16,0"/>
-     <Border Width="1" Height="20" Background="#D3D7EB" Margin="0,0,12,0"/>
+     <Border Width="1" Height="20" Background="{DynamicResource Line}" Margin="0,0,12,0"/>
      <Button Content="&#xE921;" Style="{StaticResource Symbol}" ToolTip="{DynamicResource UiMinimize}" Click="MinimizeWindow"/>
      <Button Content="&#xE8BB;" Style="{StaticResource Symbol}" ToolTip="{DynamicResource UiClose}" Click="CloseWindow"/>
     </StackPanel>
@@ -56,12 +68,14 @@
       <TextBlock x:Name="PairHead" Text="{DynamicResource UiPair}" Style="{StaticResource Title}"/>
       <Button x:Name="RefreshCode" Content="&#xE72C;" HorizontalAlignment="Right" Style="{StaticResource Symbol}" Click="NewCode" ToolTip="{DynamicResource UiReset}"/>
       <TextBlock Grid.Row="1" x:Name="PairText" Style="{StaticResource Hint}" Text="{DynamicResource UiScan}" TextWrapping="Wrap" LineHeight="19"/>
-      <Border Grid.Row="2" x:Name="QrFrame" Width="224" Height="224" Background="White" BorderThickness="1" BorderBrush="#E2E4F6" CornerRadius="18">
-       <Image x:Name="Qr" Width="218" Height="218" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Border Grid.Row="2" x:Name="QrFrame" Width="224" Height="224" Background="White" BorderThickness="1" BorderBrush="{DynamicResource Line}" CornerRadius="18">
+       <Image x:Name="Qr" Width="218" Height="218" RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.Clip><RectangleGeometry Rect="0,0,218,218" RadiusX="15" RadiusY="15"/></Image.Clip>
+       </Image>
       </Border>
       <StackPanel Grid.Row="2" VerticalAlignment="Center" x:Name="Paired" Visibility="Collapsed">
-       <Border Width="98" Height="98" CornerRadius="49" Background="#ECECFF" Margin="0,0,0,13">
-        <TextBlock x:Name="PairIcon" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{StaticResource Mint}" HorizontalAlignment="Center" Text="&#xE8EA;"/>
+       <Border Width="98" Height="98" CornerRadius="49" Background="{DynamicResource PairTile}" Margin="0,0,0,13">
+        <TextBlock x:Name="PairIcon" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{DynamicResource Mint}" HorizontalAlignment="Center" Text="&#xE8EA;"/>
        </Border>
        <TextBlock x:Name="PeerName" HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold" Text="{DynamicResource UiConnectedPeer}"/>
        <TextBlock x:Name="PeerIp" HorizontalAlignment="Center" Style="{StaticResource Hint}" Text="Android" Margin="0,5,0,0"/>
@@ -74,11 +88,11 @@
       <Grid Grid.Row="4">
        <Grid.ColumnDefinitions><ColumnDefinition Width="151"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
        <ComboBox x:Name="Networks" SelectionChanged="NetworkChanged" Height="42" FontWeight="SemiBold" FontSize="15"/>
-       <Border Background="#EDECFF" CornerRadius="10" Height="42" Grid.Column="1" Margin="12,0,0,0">
-        <TextBlock x:Name="Code" Text="··· ···" Foreground="{StaticResource Lilac}" FontFamily="Consolas" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+       <Border Background="{DynamicResource CodeTile}" CornerRadius="10" Height="42" Grid.Column="1" Margin="12,0,0,0">
+        <TextBlock x:Name="Code" Text="··· ···" Foreground="{DynamicResource Lilac}" FontFamily="Consolas" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
        </Border>
       </Grid>
-      <Button Grid.Row="5" x:Name="Transfer" Click="TransferClick" Height="45" VerticalAlignment="Bottom" Background="{StaticResource Mint}" Foreground="#FFFFFF">
+      <Button Grid.Row="5" x:Name="Transfer" Click="TransferClick" Height="45" VerticalAlignment="Bottom" Background="{DynamicResource Mint}" Foreground="{DynamicResource Base}">
        <StackPanel Orientation="Horizontal">
         <TextBlock FontFamily="Segoe MDL2 Assets" x:Name="TransferIcon" Text="&#xE896;" Margin="0,1,9,0" FontSize="16"/>
         <TextBlock x:Name="TransferText" Text="{DynamicResource UiApk}"/>
@@ -94,17 +108,12 @@
         <RowDefinition Height="160"/><RowDefinition Height="9"/><RowDefinition Height="44"/><RowDefinition Height="44"/>
         <RowDefinition Height="9"/><RowDefinition Height="*"/>
        </Grid.RowDefinitions>
-       <Border CornerRadius="16" Margin="-7,-1,-7,0">
-        <Border.Background>
-         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-          <GradientStop Color="#DEE1FF"/><GradientStop Color="#F3F4FF" Offset=".72"/><GradientStop Color="#F3F1FF" Offset="1"/>
-         </LinearGradientBrush>
-        </Border.Background>
+       <Border CornerRadius="16" Margin="-7,-1,-7,0" Background="{DynamicResource Stage}">
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="169"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
          <Grid>
-          <Ellipse Width="133" Height="133" Fill="#78FFFFFF"/>
-          <Ellipse x:Name="VoiceHalo" Width="133" Height="133" Stroke="#7167FF" StrokeThickness="3" Opacity="0"/>
+          <Ellipse Width="133" Height="133" Fill="{DynamicResource Disc}"/>
+          <Ellipse x:Name="VoiceHalo" Width="133" Height="133" Stroke="{DynamicResource Glow}" StrokeThickness="3" Opacity="0"/>
           <Path StrokeThickness="3" Stroke="#FF923D" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,29,0,0" Data="M0,7 L10,13 M11,0 L16,8"/>
           <Ellipse Width="81" Height="10" Fill="#39443CCE" VerticalAlignment="Bottom" Margin="0,0,0,7"><Ellipse.Effect><BlurEffect Radius="6"/></Ellipse.Effect></Ellipse>
           <Image Source="studio-mic.png" Width="156" Height="156" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{DynamicResource UiMicDescription}"/>
@@ -112,14 +121,14 @@
          <Grid Grid.Column="1" Margin="0,16,21,15">
           <Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="26"/><RowDefinition Height="22"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <TextBlock Text="{DynamicResource UiMicrophone}" FontSize="26" FontWeight="SemiBold"/>
-          <TextBlock Grid.Row="1" x:Name="MicState" Text="{DynamicResource UiToPc}" FontSize="14" Foreground="{StaticResource Sub}"/>
-          <TextBlock Grid.Row="1" x:Name="MicLevel" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="{StaticResource Mint}" Text="{DynamicResource UiSilence}"/>
+          <TextBlock Grid.Row="1" x:Name="MicState" Text="{DynamicResource UiToPc}" FontSize="14" Foreground="{DynamicResource Sub}"/>
+          <TextBlock Grid.Row="1" x:Name="MicLevel" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="{DynamicResource Mint}" Text="{DynamicResource UiSilence}"/>
           <local:LevelMeter x:Name="VoiceMeter" Grid.Row="2" Height="13" VerticalAlignment="Top" Margin="0,2,0,0"/>
-          <Button Grid.Row="3" x:Name="Mute" Click="ToggleMute" Height="40" Background="White">
+          <Button Grid.Row="3" x:Name="Mute" Click="ToggleMute" Height="40" Background="{DynamicResource Base}">
            <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="MuteIcon" Text="&#xE74F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource Red}" Margin="0,1,10,0"/>
+            <TextBlock x:Name="MuteIcon" Text="&#xE74F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource Red}" Margin="0,1,10,0"/>
             <TextBlock x:Name="MuteText" Text="{DynamicResource UiMute}"/>
-            <TextBlock x:Name="Shortcut" FontSize="12" Text="Ctrl + Alt + M" Foreground="{StaticResource Sub}" Margin="12,1,0,0"/>
+            <TextBlock x:Name="Shortcut" FontSize="12" Text="Ctrl + Alt + M" Foreground="{DynamicResource Sub}" Margin="12,1,0,0"/>
            </StackPanel>
           </Button>
          </Grid>
@@ -128,7 +137,7 @@
         <TextBlock Text="{DynamicResource UiGain}"/>
         <Slider x:Name="Volume" Minimum="-24" Maximum="24" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True"
          Margin="112,0,80,0" Height="26" ValueChanged="SettingsChanged" VerticalAlignment="Center" ToolTip="{DynamicResource UiGainTip}"/>
-        <Button x:Name="GainValue" Content="{DynamicResource UiZero}" Click="ResetGain" Style="{StaticResource Plain}" Foreground="{StaticResource Mint}" HorizontalAlignment="Right" ToolTip="{DynamicResource UiResetGain}"/>
+        <Button x:Name="GainValue" Content="{DynamicResource UiZero}" Click="ResetGain" Style="{StaticResource Plain}" Foreground="{DynamicResource Mint}" HorizontalAlignment="Right" ToolTip="{DynamicResource UiResetGain}"/>
        </Grid>
        <Grid Grid.Row="3">
         <TextBlock Text="{DynamicResource UiGate}" ToolTip="{DynamicResource UiGateInfo}"/>
@@ -136,13 +145,13 @@
         <TextBlock Text="{DynamicResource UiBuffer}" HorizontalAlignment="Right" Margin="0,0,121,0"/>
         <ComboBox x:Name="Latency" HorizontalAlignment="Right" Width="107" SelectionChanged="BufferChanged" ToolTip="{DynamicResource UiBufferTip}"/>
        </Grid>
-       <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="#DCE0F0" Margin="0,5,0,0" Padding="0,3,0,0">
+       <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Margin="0,5,0,0" Padding="0,3,0,0">
         <StackPanel>
          <Grid>
           <TextBlock Text="{DynamicResource UiGame}" FontWeight="SemiBold"/>
           <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-           <Button Style="{StaticResource Plain}" Click="ApoHelp" Height="24" Content="{DynamicResource UiSetup}" FontSize="13" Foreground="{StaticResource Lilac}"/>
-           <Button Style="{StaticResource Plain}" Click="OpenSound" Height="24" Content="{DynamicResource UiSoundLink}" Margin="12,0,0,0" FontSize="13" Foreground="{StaticResource Lilac}"/>
+           <Button Style="{StaticResource Plain}" Click="ApoHelp" Height="24" Content="{DynamicResource UiSetup}" FontSize="13" Foreground="{DynamicResource Lilac}"/>
+           <Button Style="{StaticResource Plain}" Click="OpenSound" Height="24" Content="{DynamicResource UiSoundLink}" Margin="12,0,0,0" FontSize="13" Foreground="{DynamicResource Lilac}"/>
           </StackPanel>
          </Grid>
          <ComboBox x:Name="Routes" Margin="0,3,0,0" Height="35" FontWeight="SemiBold" SelectionChanged="RouteChanged" ToolTip="{DynamicResource UiGameTip}"/>
@@ -154,7 +163,7 @@
       <Grid>
        <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="21"/><RowDefinition Height="46"/><RowDefinition Height="*"/></Grid.RowDefinitions>
        <StackPanel Orientation="Horizontal">
-        <TextBlock Text="&#xE7F6;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource Lilac}" Margin="0,2,10,0"/>
+        <TextBlock Text="&#xE7F6;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource Lilac}" Margin="0,2,10,0"/>
         <TextBlock Text="{DynamicResource UiSound}" Style="{StaticResource Title}"/>
         <TextBlock Text="{DynamicResource UiToPhone}" Style="{StaticResource Hint}" Margin="13,4,0,0"/>
        </StackPanel>
@@ -168,56 +177,56 @@
    </Grid>
    <Grid Grid.Row="2" Margin="26,0,22,0" x:Name="FooterRow">
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-     <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Sub}" Margin="0,1,8,0"/>
+     <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Sub}" Margin="0,1,8,0"/>
      <TextBlock x:Name="Foot" Text="{DynamicResource UiNetwork}" Style="{StaticResource Hint}" MaxWidth="610" TextTrimming="CharacterEllipsis"/>
     </StackPanel>
     <Button HorizontalAlignment="Right" Style="{StaticResource Plain}" Click="Reload" Content="{DynamicResource UiRefresh}" FontSize="13"/>
    </Grid>
-   <Border Grid.RowSpan="3" x:Name="Overlay" Background="#BA090C14" Visibility="Collapsed">
-    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="#E0E2F8" BorderThickness="1">
+   <Border Grid.RowSpan="3" x:Name="Overlay" Background="{DynamicResource Shade}" Visibility="Collapsed">
+    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="{DynamicResource Line}" BorderThickness="1">
      <ScrollViewer MaxHeight="595" VerticalScrollBarVisibility="Auto">
      <StackPanel>
       <TextBlock Text="{DynamicResource UiHelpTitle}" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,15"/>
       <TextBlock TextWrapping="Wrap" LineHeight="23" FontSize="15">
-       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepOne}"/><Run Text="{DynamicResource UiHelpOne}"/><LineBreak/><LineBreak/>
-       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepTwo}"/><Run Text="{DynamicResource UiHelpTwo}"/><LineBreak/><LineBreak/>
-       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepThree}"/><Run Text="{DynamicResource UiHelpThree}"/><LineBreak/><LineBreak/>
-       <Run FontWeight="SemiBold" Foreground="#4744D6" Text="{DynamicResource UiStepFour}"/><Run Text="{DynamicResource UiHelpFour}"/>
+       <Run FontWeight="SemiBold" Foreground="{DynamicResource Mint}" Text="{DynamicResource UiStepOne}"/><Run Text="{DynamicResource UiHelpOne}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="{DynamicResource Mint}" Text="{DynamicResource UiStepTwo}"/><Run Text="{DynamicResource UiHelpTwo}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="{DynamicResource Mint}" Text="{DynamicResource UiStepThree}"/><Run Text="{DynamicResource UiHelpThree}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="{DynamicResource Lilac}" Text="{DynamicResource UiStepFour}"/><Run Text="{DynamicResource UiHelpFour}"/>
       </TextBlock>
-      <Button Content="{DynamicResource UiOk}" Click="Help" Background="{StaticResource Mint}" Foreground="#FFFFFF" Margin="0,23,0,0" Height="43"/>
+      <Button Content="{DynamicResource UiOk}" Click="Help" Background="{DynamicResource Mint}" Foreground="{DynamicResource Base}" Margin="0,23,0,0" Height="43"/>
      </StackPanel>
      </ScrollViewer>
     </Border>
    </Border>
-   <Border Grid.RowSpan="3" x:Name="ApoPanel" Background="#BA090C14" Visibility="Collapsed">
-    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="#E0E2F8" BorderThickness="1">
+   <Border Grid.RowSpan="3" x:Name="ApoPanel" Background="{DynamicResource Shade}" Visibility="Collapsed">
+    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="{DynamicResource Line}" BorderThickness="1">
      <ScrollViewer MaxHeight="595" VerticalScrollBarVisibility="Auto">
      <StackPanel>
       <TextBlock Text="{DynamicResource UiEffect}" FontSize="22" FontWeight="SemiBold"/>
-      <Border Margin="0,18,0,16" Background="#F7F8FE" CornerRadius="12" Padding="16,12">
+      <Border Margin="0,18,0,16" Background="{DynamicResource Field}" CornerRadius="12" Padding="16,12">
        <StackPanel>
-        <TextBlock x:Name="ApoDevice" Foreground="{StaticResource Mint}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ApoDevice" Foreground="{DynamicResource Mint}" TextWrapping="Wrap" FontWeight="SemiBold"/>
         <TextBlock x:Name="ApoState" TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource Hint}"/>
        </StackPanel>
       </Border>
       <TextBlock TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource UiEffectInfo}"/>
-      <Button Click="ManageApo" Content="{DynamicResource UiManage}" Margin="0,10,0,0" Foreground="{StaticResource Lilac}"/>
+      <Button Click="ManageApo" Content="{DynamicResource UiManage}" Margin="0,10,0,0" Foreground="{DynamicResource Lilac}"/>
       <Grid Margin="0,16,0,6">
        <TextBlock Text="{DynamicResource UiInclude}" FontWeight="SemiBold"/>
        <CheckBox x:Name="IncludeMic" HorizontalAlignment="Right" IsChecked="True" Click="EffectClick"/>
       </Grid>
-      <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="#A03E23" LineHeight="21" Text="{DynamicResource UiWarning}"/>
+      <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource Warning}" LineHeight="21" Text="{DynamicResource UiWarning}"/>
       <Grid Margin="0,14,0,6">
        <TextBlock Text="{DynamicResource UiOther}" FontWeight="SemiBold"/>
        <CheckBox x:Name="Apps" HorizontalAlignment="Right" Click="AppsClick"/>
       </Grid>
       <TextBlock TextWrapping="Wrap" FontSize="14" Style="{StaticResource Hint}" LineHeight="20" Text="{DynamicResource UiCable}"/>
-      <Button Content="{DynamicResource UiOk}" Click="ApoHelp" Background="{StaticResource Mint}" Foreground="#FFFFFF" Margin="0,22,0,0" Height="43"/>
+      <Button Content="{DynamicResource UiOk}" Click="ApoHelp" Background="{DynamicResource Mint}" Foreground="{DynamicResource Base}" Margin="0,22,0,0" Height="43"/>
      </StackPanel>
      </ScrollViewer>
     </Border>
    </Border>
-   <Border Grid.RowSpan="3" x:Name="UpdatesPanel" Background="#940E1230" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Grid.RowSpan="3" x:Name="UpdatesPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
     <Border Width="518" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="27,23">
      <ScrollViewer MaxHeight="600" VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel>
@@ -226,11 +235,11 @@
         <Button x:Name="UpdatesClose" Content="&#xE8BB;" Style="{StaticResource Symbol}" HorizontalAlignment="Right" Click="CloseUpdates"/>
        </Grid>
        <TextBlock x:Name="CurrentVersion" Style="{StaticResource Hint}" Margin="0,4,0,18"/>
-       <Border Background="#F0F1FF" Padding="17,15" CornerRadius="14">
+       <Border Background="{DynamicResource UpdateTile}" Padding="17,15" CornerRadius="14">
         <StackPanel>
          <TextBlock x:Name="UpdateMessage" TextWrapping="Wrap" FontSize="16" FontWeight="SemiBold" LineHeight="22"/>
          <TextBlock x:Name="UpdateDetail" Margin="0,6,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" LineHeight="19"/>
-         <ProgressBar x:Name="UpdateBar" Visibility="Collapsed" Maximum="100" Height="5" Margin="0,14,0,1" Foreground="#4744ED" Background="#D7DAFA" BorderThickness="0"/>
+         <ProgressBar x:Name="UpdateBar" Visibility="Collapsed" Maximum="100" Height="5" Margin="0,14,0,1" Foreground="{DynamicResource Mint}" Background="{DynamicResource Progress}" BorderThickness="0"/>
         </StackPanel>
        </Border>
        <Grid Margin="0,17,0,4">
@@ -239,9 +248,9 @@
        </Grid>
        <TextBlock x:Name="UpdateHint" Style="{StaticResource Hint}" TextWrapping="Wrap" LineHeight="20"/>
        <TextBlock x:Name="UpdateTime" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-       <Button x:Name="UpdateAction" Foreground="White" Background="{StaticResource Mint}" Height="44" Click="DoUpdateAction" Margin="0,19,0,7"/>
+       <Button x:Name="UpdateAction" Foreground="{DynamicResource Base}" Background="{DynamicResource Mint}" Height="44" Click="DoUpdateAction" Margin="0,19,0,7"/>
        <Grid>
-        <Button x:Name="ReleaseLink" Style="{StaticResource Plain}" Foreground="{StaticResource Lilac}" HorizontalAlignment="Left" Click="OpenRelease"/>
+        <Button x:Name="ReleaseLink" Style="{StaticResource Plain}" Foreground="{DynamicResource Lilac}" HorizontalAlignment="Left" Click="OpenRelease"/>
         <Button x:Name="UpdateBack" Style="{StaticResource Plain}" HorizontalAlignment="Right" Click="CloseUpdates"/>
        </Grid>
       </StackPanel>

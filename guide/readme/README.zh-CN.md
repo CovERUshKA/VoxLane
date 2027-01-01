@@ -10,6 +10,8 @@ Windows 版、Android 版和网站默认跟随系统语言。你也可以手动�
 
 <img src="../../docs/assets/screens/zh-CN/windows.png" width="72%" alt="Windows 版的麦克风调节和立体声音频回传设置"> <img src="../../docs/assets/screens/zh-CN/android.png" width="23%" alt="Android 版的麦克风控制和电脑音频接收状态">
 
+**外观。** 在应用或网站顶部选择主题。显示器图标表示跟随系统，太阳表示浅色，月亮表示深色。每个应用和浏览器都会分别保存设置。 在 Android 上，点按顶部的主题图标，或在更新选项旁找到主题设置。
+
 ## 下载
 
 | 适用对象 | 文件 |

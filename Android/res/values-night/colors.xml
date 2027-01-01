@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#101222</color>
+    <color name="surface">#1B1F35</color>
+    <color name="line">#393E5E</color>
+    <color name="ink">#F4F4FF</color>
+    <color name="secondary">#BDC1DC</color>
+    <color name="accent">#B4B1FF</color>
+    <color name="on_accent">#191743</color>
+    <color name="orange">#FF9D59</color>
+    <color name="tint">#2A2F4D</color>
+    <color name="error">#FFB4B0</color>
+    <color name="error_surface">#422735</color>
+    <color name="stage">#303461</color>
+    <color name="ring">#50568E</color>
+    <color name="wave_medium">#8788DD</color>
+    <color name="wave_soft">#4B527D</color>
+    <color name="track_checked">#6764B7</color>
+    <color name="thumb">#9FA6C4</color>
+    <color name="input_hint">#A5A9C6</color>
+    <color name="ripple">#33B4B1FF</color>
+    <color name="ripple_primary">#33191743</color>
+</resources>

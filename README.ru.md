@@ -8,6 +8,8 @@
 
 <img src="docs/assets/screens/ru/windows.png" width="72%" alt="Управление микрофоном и звуком Windows"> <img src="docs/assets/screens/ru/android.png" width="23%" alt="Приложение на Android">
 
+**Оформление.** Вверху приложения и сайта выберите тему. Монитор означает «Как в системе», солнце — светлую тему, луна — тёмную. Приложения и браузер запоминают выбор отдельно. На Android нажмите значок темы вверху или откройте «Тема» рядом с обновлениями.
+
 ## Установка
 
 - **Windows 10 или 11, x64.** Скачайте [установщик](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) или [переносимый EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Для запуска хватает одного из этих файлов. Оба содержат .NET, APK и эффект для микрофона.

@@ -107,4 +107,8 @@
     <string name="update_invalid">Не вдалося перевірити справжність оновлення. Встановлення заблоковано.</string>
     <string name="update_error">Встановлення не завершено. Перевірте наявність оновлень ще раз.</string>
     <string name="update_discard">Видалити завантажений файл</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
 </resources>

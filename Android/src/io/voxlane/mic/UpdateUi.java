@@ -12,14 +12,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import io.voxlane.mic.UpdateManager.State;
 
-import static io.voxlane.mic.Screen.*;
+import static io.voxlane.mic.Screen.AUTO;
+import static io.voxlane.mic.Screen.FULL;
 import static io.voxlane.mic.UpdateManager.State.*;
 
 /** The manager owns the transfer. Activity instances only own their views. */
@@ -52,30 +52,22 @@ final class UpdateUi {
         automatic = prefs.getBoolean(AUTO_CHECK, true);
         reopen = saved != null && saved.getBoolean(OPEN);
 
-        TextView version = a.put(brand, a.label("v" + current + "  ↓", 12, BLUE, true), FULL, AUTO, 0);
+        TextView version = a.put(brand, a.label("v" + current + "  ↓", 12, a.BLUE, true), FULL, AUTO, 0);
         version.setMinimumHeight(a.dp(18));
         version.setGravity(Gravity.CENTER_VERTICAL);
         version.setMaxLines(1);
         brand.setFocusable(true);
-        brand.setBackground(a.ripple(BG, 10, 0));
+        brand.setBackground(a.ripple(a.BG, 10, 0));
         brand.setContentDescription("VoxLane " + current + " · " + a.getString(R.string.updates));
         brand.setOnClickListener(v -> open());
 
-        banner = button(content, "", BLUE, ON_BLUE, 14, v -> open());
+        banner = button(content, "", a.BLUE, a.ON_BLUE, 14, v -> open());
         banner.setVisibility(View.GONE);
         banner.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
 
     void addSettingsRow(LinearLayout content) {
-        LinearLayout row = a.put(content, a.box(true), FULL, AUTO, 14);
-        row.setMinimumHeight(a.dp(56));
-        row.setPadding(a.dp(18), a.dp(10), a.dp(18), a.dp(10));
-        row.setBackground(a.ripple(SURFACE, 20, 0));
-        row.setFocusable(true);
-        row.setOnClickListener(v -> open());
-        a.put(row, a.label(a.getString(R.string.updates), 16, INK, true), 0, AUTO, 0);
-        a.put(row, a.label("v" + current, 14, SUB, false), AUTO, AUTO, 8);
-        a.put(row, a.label("›", 24, BLUE, true), AUTO, AUTO, 12);
+        a.settingsRow(content, R.string.updates, "v" + current, v -> open());
     }
 
     void save(Bundle saved) {
@@ -140,53 +132,39 @@ final class UpdateUi {
     private void open() {
         if (a.isFinishing() || a.isDestroyed() || (dialog != null && dialog.isShowing())) return;
         a.hideKeyboard();
-        Dialog sheet = new Dialog(a, android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+        Dialog sheet = a.newSheet();
         dialog = sheet;
-        ScrollView scroll = new ScrollView(a);
-        LinearLayout body = a.box(false);
-        scroll.addView(body, FULL, AUTO);
-        int pad = a.dp(20);
-        body.setPadding(pad, a.dp(12), pad, a.dp(10));
-        LinearLayout top = a.put(body, a.box(true), FULL, AUTO, 0);
-        a.put(top, a.label(a.getString(R.string.updates), 22, INK, true), 0, AUTO, 0);
-        TextView close = a.put(top, a.center("×", 24, SUB, false), a.dp(46), a.dp(46), 4);
-        close.setBackground(a.ripple(SURFACE, 23, 0));
-        close.setFocusable(true);
-        close.setContentDescription(a.getString(R.string.update_close));
-        close.setOnClickListener(v -> sheet.dismiss());
-        a.put(body, a.label(a.getString(R.string.update_version, current), 14, SUB, false), FULL, AUTO, 2);
-        status = a.put(body, a.label("", 15, BLUE, true), FULL, AUTO, 16);
+        LinearLayout body = a.sheetBody(sheet, R.string.updates);
+        a.put(body, a.label(a.getString(R.string.update_version, current), 14, a.SUB, false), FULL, AUTO, 2);
+        status = a.put(body, a.label("", 15, a.BLUE, true), FULL, AUTO, 16);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         progress = a.put(body, new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal),
                 FULL, a.dp(10), 8);
-        progress.setProgressTintList(ColorStateList.valueOf(BLUE));
-        progress.setProgressBackgroundTintList(ColorStateList.valueOf(LINE));
-        primary = button(body, "", BLUE, ON_BLUE, 16, v -> act());
-        check = button(body, a.getString(R.string.update_check), PALE, BLUE, 10, v -> {
+        progress.setProgressTintList(ColorStateList.valueOf(a.BLUE));
+        progress.setProgressBackgroundTintList(ColorStateList.valueOf(a.LINE));
+        primary = button(body, "", a.BLUE, a.ON_BLUE, 16, v -> act());
+        check = button(body, a.getString(R.string.update_check), a.PALE, a.BLUE, 10, v -> {
             if (canCheck(manager.state)) checkNow();
         });
-        discard = button(body, a.getString(R.string.update_discard), PALE, BLUE, 10, v -> {
+        discard = button(body, a.getString(R.string.update_discard), a.PALE, a.BLUE, 10, v -> {
             if (manager.state == READY || manager.state == NEEDS_PERMISSION) manager.cancel();
             render();
         });
-        a.put(body, new View(a), FULL, a.dp(1), 18).setBackgroundColor(LINE);
+        a.put(body, new View(a), FULL, a.dp(1), 18).setBackgroundColor(a.LINE);
         Switch toggle = a.option(body, a.getString(R.string.update_auto), AUTO_CHECK, true, 6);
         toggle.setOnCheckedChangeListener((v, on) -> {
             automatic = on;
             prefs.edit().putBoolean(AUTO_CHECK, on).apply();
             if (on) nextCheck = SystemClock.elapsedRealtime() + INITIAL;
         });
-        a.put(body, a.label(a.getString(R.string.update_timing), 13, SUB, false), FULL, AUTO, 2);
-        button(body, a.getString(R.string.update_notes) + "  ↗", SURFACE, BLUE, 10, v -> {
+        a.put(body, a.label(a.getString(R.string.update_timing), 13, a.SUB, false), FULL, AUTO, 2);
+        button(body, a.getString(R.string.update_notes) + "  ↗", a.SURFACE, a.BLUE, 10, v -> {
             try {
                 a.startActivity(new Intent(Intent.ACTION_VIEW, RELEASES));
             } catch (ActivityNotFoundException | SecurityException ex) {
                 Toast.makeText(a, R.string.update_browser, Toast.LENGTH_LONG).show();
             }
         });
-        sheet.setContentView(scroll);
-        sheet.getWindow().setBackgroundDrawable(a.panel(SURFACE, 26, 0));
-        sheet.setCanceledOnTouchOutside(true);
         sheet.setOnDismissListener(d -> {
             if (dialog == d) {
                 dialog = null;
@@ -194,9 +172,7 @@ final class UpdateUi {
                 progress = null;
             }
         });
-        sheet.show();
-        int width = Math.min(a.dp(420), a.getResources().getDisplayMetrics().widthPixels - a.dp(32));
-        sheet.getWindow().setLayout(width, AUTO);
+        a.showSheet(sheet);
         displayed = null;
         render();
     }
@@ -280,7 +256,7 @@ final class UpdateUi {
                 break;
             default: break;
         }
-        status.setTextColor(error ? RED : BLUE);
+        status.setTextColor(error ? a.RED : a.BLUE);
         status.setText(message);
         status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         progress.setVisibility(transfer || s == CHECKING ? View.VISIBLE : View.GONE);

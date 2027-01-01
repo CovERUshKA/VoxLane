@@ -1,7 +1,5 @@
 package io.voxlane.mic;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.LocaleManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -23,11 +21,17 @@ final class I18n {
     }
 
     static Context localized(Context base) {
-        if (Build.VERSION.SDK_INT >= 33) return base;
-        String tag = preferences(base).getString(KEY, "");
-        if (tag.isEmpty()) return base;
-        Configuration override = new Configuration(base.getResources().getConfiguration());
-        override.setLocale(Locale.forLanguageTag(tag));
+        return localized(base, Configuration.UI_MODE_NIGHT_UNDEFINED);
+    }
+
+    static Context localized(Context base, int night) {
+        String tag = Build.VERSION.SDK_INT >= 33 ? "" : preferences(base).getString(KEY, "");
+        if (tag.isEmpty() && night == Configuration.UI_MODE_NIGHT_UNDEFINED) return base;
+        // Override only explicit preferences. Copying the whole configuration would
+        // pin the current system theme when the user selected only a language.
+        Configuration override = new Configuration();
+        if (!tag.isEmpty()) override.setLocale(Locale.forLanguageTag(tag));
+        override.uiMode = night;
         return base.createConfigurationContext(override);
     }
 
@@ -46,7 +50,7 @@ final class I18n {
         return "EN";
     }
 
-    static void choose(Activity activity) {
+    static void choose(MainActivity activity) {
         String current;
         if (Build.VERSION.SDK_INT >= 33) {
             LocaleList locales = activity.getSystemService(LocaleManager.class).getApplicationLocales();
@@ -59,22 +63,17 @@ final class I18n {
             if (TAGS[i].equalsIgnoreCase(current)) selected = i;
         }
         final int was = selected;
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.language)
-                .setSingleChoiceItems(names, selected, (dialog, index) -> {
-                    dialog.dismiss();
-                    if (index == was) return;
-                    String tag = TAGS[index];
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        activity.getSystemService(LocaleManager.class)
-                                .setApplicationLocales(LocaleList.forLanguageTags(tag));
-                    } else {
-                        preferences(activity).edit().putString(KEY, tag).apply();
-                        activity.recreate();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        activity.showOptions(R.string.language, names, null, selected, index -> {
+            if (index == was) return;
+            String tag = TAGS[index];
+            if (Build.VERSION.SDK_INT >= 33) {
+                activity.getSystemService(LocaleManager.class)
+                        .setApplicationLocales(LocaleList.forLanguageTags(tag));
+            } else {
+                preferences(activity).edit().putString(KEY, tag).apply();
+                activity.recreate();
+            }
+        });
     }
 
     // Transport remains plain Java for the desktop interoperability tests.

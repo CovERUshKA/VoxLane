@@ -131,8 +131,8 @@ public partial class MainWindow
         string version = updateOffer?.Version.ToString(3) ?? "";
         string title = L.T("Обновления");
         string found = L.F("Доступна версия {0}",version);
-        UpdatesButton.Background = ColorOf(highlight ? "Mint" : "Base");
-        UpdatesButton.Foreground = ColorOf(highlight ? "Base" : "Lilac");
+        UpdatesButton.SetResourceReference(BackgroundProperty, highlight ? "Mint" : "Base");
+        UpdatesButton.SetResourceReference(ForegroundProperty, highlight ? "Base" : "Lilac");
         UpdatesButton.ToolTip = highlight ? found : title;
         AutomationProperties.SetName(UpdatesButton, highlight ? found : title);
         UpdateIcon.Text = highlight ? "\uE896" : "\uE895";
@@ -165,7 +165,8 @@ public partial class MainWindow
             Phase.Offline => L.T("Не удалось связаться с GitHub. Повторите позже."),
             _ => highlight ? found : L.T("Проверить обновления")
         };
-        UpdateMessage.Foreground = ColorOf(updatePhase is Phase.Invalid or Phase.InUse or Phase.Offline or Phase.NotWritable ? "Red" : "Lilac");
+        UpdateMessage.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
+            updatePhase is Phase.Invalid or Phase.InUse or Phase.Offline or Phase.NotWritable ? "Red" : "Lilac");
         UpdateDetail.Text = updateOffer == null ? "" :
             !CanInstall ? L.T("Для установки запустите обычную версию VoxLane без прав администратора.") :
             staged && AudioSession ? L.T("Перед установкой отключите телефон. Обновление уже загружено.") :

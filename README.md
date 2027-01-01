@@ -8,6 +8,8 @@ Use your Android phone as a Windows microphone and listen to your PC through hea
 
 <img src="docs/assets/windows.png" width="72%" alt="Windows voice controls and stereo return audio"> <img src="docs/assets/android.png" width="23%" alt="Android microphone and pairing controls">
 
+**Appearance.** Use the theme control at the top of the app or website. The monitor follows the system, the sun selects light mode and the moon selects dark mode. Each app and browser saves its own choice. On Android, tap the theme icon in the header or open Theme next to Updates.
+
 ## Downloads
 
 | Device | Choose one download |

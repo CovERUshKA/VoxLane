@@ -107,4 +107,8 @@
     <string name="update_invalid">无法验证更新，已阻止安装。</string>
     <string name="update_error">安装未完成，请重新检查更新。</string>
     <string name="update_discard">删除已下载的更新包</string>
+    <string name="theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
 </resources>

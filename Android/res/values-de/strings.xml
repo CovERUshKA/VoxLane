@@ -107,4 +107,8 @@
     <string name="update_invalid">Das Update konnte nicht verifiziert werden. Die Installation wurde blockiert.</string>
     <string name="update_error">Die Installation wurde nicht abgeschlossen. Suchen Sie erneut nach Updates.</string>
     <string name="update_discard">Heruntergeladenes Update löschen</string>
+    <string name="theme">Design</string>
+    <string name="theme_system">Systemstandard</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
 </resources>

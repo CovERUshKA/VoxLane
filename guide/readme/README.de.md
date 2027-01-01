@@ -10,6 +10,8 @@ Die Windows-App, die Android-App und die Website übernehmen die Systemsprache. 
 
 <img src="../../docs/assets/screens/de/windows.png" width="72%" alt="VoxLane für Windows mit Mikrofonreglern und Stereoübertragung zum Smartphone"> <img src="../../docs/assets/screens/de/android.png" width="23%" alt="VoxLane für Android mit Verbindungseinstellungen und Mikrofonauswahl">
 
+**Design.** Oben in der App und auf der Website lässt sich das Design wählen. Der Monitor übernimmt die Systemeinstellung, die Sonne steht für hell und der Mond für dunkel. Apps und Browser speichern die Auswahl getrennt. Unter Android tippen Sie oben auf das Designsymbol oder öffnen die Designauswahl neben den Updates.
+
 ## Downloads
 
 | Gerät | Passender Download |

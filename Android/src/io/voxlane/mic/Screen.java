@@ -1,7 +1,9 @@
 package io.voxlane.mic;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -11,34 +13,69 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 abstract class Screen extends Activity {
+    static final String APPEARANCE = "appearance";
+    static final int SYSTEM = 0, LIGHT = 1, DARK = 2;
+    int appearance;
+    boolean dark;
+    // Per-activity colors. A previous activity can still be drawing during recreation.
+    int BG, SURFACE, LINE, INK, SUB, BLUE, ON_BLUE, ORANGE, PALE, RED;
+    static final int FULL = -1, AUTO = -2;
+
     @Override protected void attachBaseContext(android.content.Context base) {
-        super.attachBaseContext(I18n.localized(base));
+        int setting = I18n.preferences(base).getInt(APPEARANCE, SYSTEM);
+        appearance = setting == LIGHT || setting == DARK ? setting : SYSTEM;
+        int night = appearance == DARK ? Configuration.UI_MODE_NIGHT_YES :
+                appearance == LIGHT ? Configuration.UI_MODE_NIGHT_NO : Configuration.UI_MODE_NIGHT_UNDEFINED;
+        super.attachBaseContext(I18n.localized(base, night));
     }
 
-    static final int BG = 0xffeceeff, SURFACE = 0xffffffff, LINE = 0xffdfe2f5,
-            INK = 0xff181934, SUB = 0xff5d617e, BLUE = 0xff4744ed, ON_BLUE = 0xffffffff,
-            ORANGE = 0xffff8134, PALE = 0xfff2f3ff, RED = 0xffb3363b;
-    static final int FULL = -1, AUTO = -2;
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        BG = getColor(R.color.background);
+        SURFACE = getColor(R.color.surface);
+        LINE = getColor(R.color.line);
+        INK = getColor(R.color.ink);
+        SUB = getColor(R.color.secondary);
+        BLUE = getColor(R.color.accent);
+        ON_BLUE = getColor(R.color.on_accent);
+        ORANGE = getColor(R.color.orange);
+        PALE = getColor(R.color.tint);
+        RED = getColor(R.color.error);
+    }
 
     int dp(float d) { return Math.round(d * getResources().getDisplayMetrics().density); }
 
+    @SuppressWarnings("deprecation")
     void show(View root) {
         root.setBackgroundColor(BG);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(dark ? 0 : light, light);
             root.setOnApplyWindowInsetsListener((v, wi) -> {
                 android.graphics.Insets in = wi.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(in.left, in.top, in.right, in.bottom);
                 return wi;
             });
+        } else {
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : light);
         }
         setContentView(root);
     }
@@ -87,8 +124,37 @@ abstract class Screen extends Activity {
     }
 
     Drawable ripple(int bg, int radius, int stroke) {
-        return new RippleDrawable(ColorStateList.valueOf(bg == BLUE ? 0x33ffffff : 0x244744ed),
+        return new RippleDrawable(ColorStateList.valueOf(getColor(bg == BLUE ? R.color.ripple_primary : R.color.ripple)),
                 panel(bg, radius, stroke), panel(INK, radius, 0));
+    }
+
+    Dialog newSheet() {
+        return new Dialog(this, dark ? android.R.style.Theme_Material_Dialog_NoActionBar
+                : android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+    }
+
+    LinearLayout sheetBody(Dialog sheet, int title) {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout body = box(false);
+        scroll.addView(body, FULL, AUTO);
+        body.setPadding(dp(20), dp(12), dp(20), dp(12));
+        LinearLayout top = put(body, box(true), FULL, AUTO, 0);
+        put(top, label(getString(title), 22, INK, true), 0, AUTO, 0);
+        TextView close = put(top, center("×", 24, SUB, false), dp(46), dp(46), 4);
+        close.setBackground(ripple(SURFACE, 23, 0));
+        close.setFocusable(true);
+        close.setContentDescription(getString(R.string.update_close));
+        close.setOnClickListener(v -> sheet.dismiss());
+        sheet.setContentView(scroll);
+        sheet.getWindow().setBackgroundDrawable(panel(SURFACE, 26, 0));
+        sheet.setCanceledOnTouchOutside(true);
+        return body;
+    }
+
+    void showSheet(Dialog sheet) {
+        sheet.show();
+        int width = Math.min(dp(420), getResources().getDisplayMetrics().widthPixels - dp(32));
+        sheet.getWindow().setLayout(width, AUTO);
     }
 
     LinearLayout action(String title, int icon, int bg, int fg, View.OnClickListener tap) {
@@ -110,7 +176,8 @@ abstract class Screen extends Activity {
     }
 
     static final class Glyph extends Drawable {
-        static final int WAVE = 1, QR = 2, MIC = 3, MUTED = 4, STOP = 5, DOT = 6, TICK = 7, PHONES = 8, LOGO = 9, GLOBE = 10;
+        static final int WAVE = 1, QR = 2, MIC = 3, MUTED = 4, STOP = 5, DOT = 6, TICK = 7, PHONES = 8,
+                LOGO = 9, GLOBE = 10, CONTRAST = 11, SUN = 12, MOON = 13;
         private final int type, size;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Glyph(int type, int color, int size) {
@@ -132,6 +199,26 @@ abstract class Screen extends Activity {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(2);
             switch (type) {
+                case CONTRAST:
+                    c.drawCircle(12,12,9,p);
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawArc(3,3,21,21,-90,180,true,p);
+                    break;
+                case SUN:
+                    c.drawCircle(12,12,5,p);
+                    for (int i = 0; i < 8; i++) {
+                        c.drawLine(12,2,12,4,p);
+                        c.rotate(45,12,12);
+                    }
+                    break;
+                case MOON:
+                    android.graphics.Path moon = new android.graphics.Path();
+                    moon.moveTo(20.8f,14);
+                    moon.cubicTo(18.5f,22.7f,6.8f,23.5f,3.8f,15.2f);
+                    moon.cubicTo(1.7f,9.5f,5.3f,4.2f,10,3.2f);
+                    moon.cubicTo(7.5f,10.6f,13.4f,16.3f,20.8f,14);
+                    c.drawPath(moon,p);
+                    break;
                 case GLOBE:
                     p.setStrokeWidth(1.7f);
                     c.drawCircle(12,12,10,p);

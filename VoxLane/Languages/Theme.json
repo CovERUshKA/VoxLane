@@ -1,0 +1,46 @@
+{
+  "Тема": {
+    "en": "Theme",
+    "de": "Design",
+    "es": "Tema",
+    "fr": "Thème",
+    "pt-BR": "Tema",
+    "uk": "Тема",
+    "ja": "テーマ",
+    "ko": "테마",
+    "zh-CN": "主题"
+  },
+  "Как в системе": {
+    "en": "System default",
+    "de": "Systemstandard",
+    "es": "Del sistema",
+    "fr": "Selon le système",
+    "pt-BR": "Padrão do sistema",
+    "uk": "Як у системі",
+    "ja": "システムに合わせる",
+    "ko": "시스템 설정",
+    "zh-CN": "跟随系统"
+  },
+  "Светлая": {
+    "en": "Light",
+    "de": "Hell",
+    "es": "Claro",
+    "fr": "Clair",
+    "pt-BR": "Claro",
+    "uk": "Світла",
+    "ja": "ライト",
+    "ko": "라이트",
+    "zh-CN": "浅色"
+  },
+  "Тёмная": {
+    "en": "Dark",
+    "de": "Dunkel",
+    "es": "Oscuro",
+    "fr": "Sombre",
+    "pt-BR": "Escuro",
+    "uk": "Темна",
+    "ja": "ダーク",
+    "ko": "다크",
+    "zh-CN": "深色"
+  }
+}

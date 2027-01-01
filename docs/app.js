@@ -59,12 +59,14 @@
     document.querySelectorAll('[data-label]').forEach(node => {
       node.setAttribute('aria-label', copy[node.dataset.label]);
     });
+    for (const input of document.querySelectorAll('.theme-switch input')) input.title = input.getAttribute('aria-label');
     document.querySelectorAll('[data-alt]').forEach(node => { node.alt = copy[node.dataset.alt]; });
     const root = lang === 'en' ? './assets/' : './assets/screens/' + lang + '/';
+    const suffix = document.documentElement.dataset.theme === 'dark' ? '-dark.png' : '.png';
     for (const link of preview) {
       const img = link.querySelector('img');
-      const file = !img ? 'pairing.png' : link.dataset.shot === 'Android' ? 'android.png' : 'windows.png';
-      link.href = root + file;
+      const file = !img ? 'pairing' : link.dataset.shot === 'Android' ? 'android' : 'windows';
+      link.href = root + file + suffix;
       if (img) img.src = link.href;
     }
     selector.value = choice;
@@ -94,6 +96,7 @@
     try { history.replaceState(history.state, '', url.href); } catch {}
   });
   window.addEventListener('languagechange', render);
+  window.addEventListener('themechange', render);
 
   if (!dialog.showModal) return;
   for (const link of preview) {

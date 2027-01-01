@@ -1,6 +1,7 @@
 package io.voxlane.mic;
 
 import android.Manifest;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -27,6 +28,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import java.util.function.IntConsumer;
 
 public final class MainActivity extends Screen {
     private static final int CAMERA = 1, AUDIO = 2, NOTIFY = 3, SCAN = 4, BLUETOOTH = 5;
@@ -43,6 +45,9 @@ public final class MainActivity extends Screen {
     private Switch noise, listen, startMuted;
     private Meter meter, pcMeter;
     private UpdateUi updates;
+    private Dialog optionsDialog;
+    private int optionsTitle, reopenOptions;
+    private static final int[] THEME_ICONS = {Glyph.CONTRAST, Glyph.SUN, Glyph.MOON};
     private int rate;
     private Pairing pair, pending;
     private boolean resumed, awaitingPermission, bluetooth, hadAudio;
@@ -56,7 +61,12 @@ public final class MainActivity extends Screen {
         rate = prefs.getInt("rate", 48000);
         // Keep QR secrets in memory across rotation. The PIN and QR token never go into preferences.
         Form previous = (Form) getLastNonConfigurationInstance();
-        if (previous != null) pair = previous.pair;
+        if (previous != null) {
+            pair = previous.pair;
+            pending = previous.pending;
+            awaitingPermission = previous.awaitingPermission;
+        }
+        if (state != null) reopenOptions = state.getInt("options");
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(true);
@@ -70,8 +80,8 @@ public final class MainActivity extends Screen {
         root.addView(content, new FrameLayout.LayoutParams(width, AUTO, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         LinearLayout header = put(content, box(true), FULL, AUTO, 0);
         ImageView mark = put(header, new ImageView(this), dp(39), dp(39), 0);
-        mark.setBackground(panel(BLUE, 13, 0));
-        mark.setImageDrawable(new Glyph(Glyph.LOGO, ON_BLUE, dp(25)));
+        mark.setBackground(panel(0xff4744ed, 13, 0));
+        mark.setImageDrawable(new Glyph(Glyph.LOGO, 0xffffffff, dp(25)));
         mark.setScaleType(ImageView.ScaleType.CENTER);
         LinearLayout brand = put(header, box(false), 0, AUTO, 9);
         TextView name = put(brand, label("VoxLane", 23, INK, true), FULL, dp(28), 0);
@@ -80,25 +90,21 @@ public final class MainActivity extends Screen {
         name.setAutoSizeTextTypeUniformWithConfiguration(13, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         badge = put(header, center("", 12, SUB, true), AUTO, AUTO, 4);
         badge.setPadding(dp(8), dp(7), dp(8), dp(7));
-        badge.setMaxWidth(dp(104));
+        badge.setMaxWidth(dp(width < dp(350) ? 80 : 104));
         badge.setCompoundDrawablePadding(dp(4));
-        TextView language = put(header, center(I18n.label(this), 12, BLUE, true), AUTO, AUTO, 7);
-        language.setPadding(dp(9), dp(9), dp(9), dp(9));
-        language.setMinimumHeight(dp(39));
-        language.setCompoundDrawablesWithIntrinsicBounds(new Glyph(Glyph.GLOBE, BLUE, dp(17)), null, null, null);
-        language.setCompoundDrawablePadding(dp(5));
-        language.setBackground(ripple(SURFACE, 14, 0));
-        language.setContentDescription(getString(R.string.language) + " · " + language.getText());
-        language.setFocusable(true);
-        language.setOnClickListener(v -> {
-            hideKeyboard();
-            I18n.choose(this);
-        });
+        String themeName = themeNames()[appearance];
+        headerButton(header, THEME_ICONS[appearance], "", getString(R.string.theme) + " · " + themeName,
+                v -> chooseTheme());
+        String locale = I18n.label(this);
+        boolean compact = width < dp(384) || getResources().getConfiguration().fontScale > 1.15f;
+        headerButton(header, Glyph.GLOBE, compact ? "" : locale, getString(R.string.language) + " · " + locale,
+                v -> I18n.choose(this));
         updates = new UpdateUi(this, prefs, brand, content, state);
         idle = put(content, box(false), FULL, AUTO, 17);
         live = put(content, box(false), FULL, AUTO, 17);
         buildIdle();
         buildLive();
+        settingsRow(content, R.string.theme, themeName, v -> chooseTheme());
         updates.addSettingsRow(content);
         if (previous != null && previous.manual) {
             expandManual();
@@ -108,21 +114,105 @@ public final class MainActivity extends Screen {
         show(scroll);
         showPair();
         update();
+        if (previous != null && previous.live == MicService.running && previous.offset > 0) {
+            int offset = previous.offset;
+            scroll.post(() -> scroll.scrollTo(0, offset));
+        }
     }
 
     private static final class Form {
-        Pairing pair;
-        boolean manual;
+        Pairing pair, pending;
+        boolean manual, awaitingPermission, live;
+        int offset;
         String address, code;
     }
 
     @Override public Object onRetainNonConfigurationInstance() {
         Form form = new Form();
         form.pair = pair;
+        form.pending = pending;
+        form.awaitingPermission = awaitingPermission;
+        form.live = MicService.running;
+        form.offset = scroll.getScrollY();
         form.manual = manualEntry.getVisibility() == View.VISIBLE;
         form.address = ip.getText().toString();
         form.code = pin.getText().toString();
         return form;
+    }
+
+    private void headerButton(LinearLayout parent, int icon, String text, String description,
+                              View.OnClickListener tap) {
+        LinearLayout button = put(parent, box(true), AUTO, dp(40), 6);
+        button.setGravity(Gravity.CENTER);
+        button.setMinimumWidth(dp(40));
+        button.setPadding(dp(9), 0, dp(9), 0);
+        button.setBackground(ripple(SURFACE, 14, 0));
+        button.setContentDescription(description);
+        button.setTooltipText(description);
+        button.setFocusable(true);
+        button.setOnClickListener(tap);
+        ImageView symbol = put(button, new ImageView(this), dp(20), dp(20), 0);
+        symbol.setImageDrawable(new Glyph(icon, BLUE, dp(20)));
+        if (!text.isEmpty()) put(button, label(text, 12, BLUE, true), AUTO, AUTO, 4);
+    }
+
+    void settingsRow(LinearLayout parent, int title, String value, View.OnClickListener tap) {
+        LinearLayout row = put(parent, box(true), FULL, AUTO, 14);
+        row.setMinimumHeight(dp(56));
+        row.setPadding(dp(18), dp(10), dp(18), dp(10));
+        row.setBackground(ripple(SURFACE, 20, 0));
+        row.setFocusable(true);
+        row.setOnClickListener(tap);
+        row.setContentDescription(getString(title) + " · " + value);
+        put(row, label(getString(title), 16, INK, true), 0, AUTO, 0);
+        TextView detail = put(row, label(value, 14, SUB, false), AUTO, AUTO, 8);
+        detail.setMaxWidth(Math.min(dp(200), getResources().getDisplayMetrics().widthPixels * 2 / 5));
+        detail.setGravity(Gravity.END);
+        put(row, label("›", 24, BLUE, true), AUTO, AUTO, 12);
+    }
+
+    private String[] themeNames() {
+        return new String[]{getString(R.string.theme_system), getString(R.string.theme_light),
+                getString(R.string.theme_dark)};
+    }
+
+    private void chooseTheme() {
+        showOptions(R.string.theme, themeNames(), THEME_ICONS, appearance, index -> {
+            if (index == appearance) return;
+            prefs.edit().putInt(APPEARANCE, index).apply();
+            // MicService and any active update continue independently of this screen.
+            recreate();
+        });
+    }
+
+    void showOptions(int title, String[] choices, int[] icons, int selected, IntConsumer pick) {
+        if (isFinishing() || isDestroyed() || optionsDialog != null) return;
+        hideKeyboard();
+        Dialog dialog = newSheet();
+        optionsDialog = dialog;
+        optionsTitle = title;
+        LinearLayout body = sheetBody(dialog, title);
+        for (int i = 0; i < choices.length; i++) {
+            int index = i;
+            boolean checked = selected == i;
+            TextView choice = put(body, label(choices[i], 16, checked ? BLUE : INK, checked), FULL, AUTO, 4);
+            choice.setGravity(Gravity.CENTER_VERTICAL);
+            choice.setPadding(dp(14), dp(12), dp(14), dp(12));
+            choice.setMinimumHeight(dp(50));
+            choice.setBackground(ripple(checked ? PALE : SURFACE, 15, 0));
+            choice.setCompoundDrawablePadding(dp(12));
+            choice.setCompoundDrawablesWithIntrinsicBounds(
+                    icons == null ? null : new Glyph(icons[i], checked ? BLUE : SUB, dp(21)),
+                    null, checked ? new Glyph(Glyph.TICK, BLUE, dp(21)) : null, null);
+            choice.setSelected(checked);
+            choice.setFocusable(true);
+            choice.setOnClickListener(v -> {
+                dialog.dismiss();
+                pick.accept(index);
+            });
+        }
+        dialog.setOnDismissListener(d -> optionsDialog = null);
+        showSheet(dialog);
     }
 
     private LinearLayout card(LinearLayout parent, int gap) {
@@ -140,16 +230,18 @@ public final class MainActivity extends Screen {
         FrameLayout stage = put(parent, new FrameLayout(this), FULL, dp(height), 0);
         stage.addView(new View(this) {
             final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final int halo = getColor(R.color.stage), ring = getColor(R.color.ring);
+            final int medium = getColor(R.color.wave_medium), soft = getColor(R.color.wave_soft);
             final float[] bars = { .09f, .20f, .31f, .14f, .42f, .56f, .32f, .19f, .38f, .24f, .10f };
             @Override protected void onDraw(Canvas c) {
                 float x = getWidth() / 2f, y = getHeight() / 2f;
                 float r = y * .92f;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xfff0f1ff);
+                paint.setColor(halo);
                 c.drawCircle(x,y,r,paint);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(dp(1));
-                paint.setColor(0xffdedffd);
+                paint.setColor(ring);
                 c.drawCircle(x,y,r * 1.07f,paint);
                 paint.setStrokeCap(Paint.Cap.ROUND);
                 float width = Math.max(0, x - .89f*r);
@@ -157,7 +249,7 @@ public final class MainActivity extends Screen {
                 paint.setStrokeWidth(Math.min(dp(4), stride * .53f));
                 for (int i = 0; i < bars.length; i++) {
                     float d = x - stride * (i + 1), h = r * bars[i] * .64f;
-                    paint.setColor(i == 5 ? BLUE : i == 3 || i == 6 ? 0xff9694ff : 0xffd0d0ff);
+                    paint.setColor(i == 5 ? BLUE : i == 3 || i == 6 ? medium : soft);
                     c.drawLine(x-d,y-h,x-d,y+h,paint);
                     c.drawLine(x+d,y-h,x+d,y+h,paint);
                 }
@@ -286,8 +378,8 @@ public final class MainActivity extends Screen {
         toggle.setSwitchPadding(dp(8));
         toggle.setChecked(prefs.getBoolean(key, initial));
         int[][] states = {{android.R.attr.state_checked}, {}};
-        toggle.setThumbTintList(new ColorStateList(states, new int[] {BLUE, 0xff9196af}));
-        toggle.setTrackTintList(new ColorStateList(states, new int[] {0xffbabaff, LINE}));
+        toggle.setThumbTintList(new ColorStateList(states, new int[] {BLUE, getColor(R.color.thumb)}));
+        toggle.setTrackTintList(new ColorStateList(states, new int[] {getColor(R.color.track_checked), LINE}));
         toggle.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         return put(parent, toggle, FULL, AUTO, gap);
     }
@@ -334,7 +426,7 @@ public final class MainActivity extends Screen {
         title.setLabelFor(field.getId());
         field.setHint(example);
         field.setTextColor(INK);
-        field.setHintTextColor(0xff6a708d);
+        field.setHintTextColor(getColor(R.color.input_hint));
         field.setTextSize(15);
         field.setSingleLine(true);
         field.setSaveEnabled(false);
@@ -371,7 +463,7 @@ public final class MainActivity extends Screen {
         labelMic.setCompoundDrawablePadding(dp(7));
         labelMic.setFocusable(true);
         labelMic.setOnClickListener(v -> mic.performClick());
-        put(top, action(getString(R.string.disconnect), Glyph.STOP, 0xfffff0eb, RED, v -> {
+        put(top, action(getString(R.string.disconnect), Glyph.STOP, getColor(R.color.error_surface), RED, v -> {
             MicService.stop(this);
             update();
         }), FULL, AUTO, 10);
@@ -514,15 +606,21 @@ public final class MainActivity extends Screen {
         resumed = true;
         continueStart();
         updates.resume();
+        int options = reopenOptions;
+        reopenOptions = 0;
+        if (options == R.string.theme) chooseTheme();
+        if (options == R.string.language) I18n.choose(this);
         tick.run();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         updates.save(state);
+        if (optionsDialog != null && optionsDialog.isShowing()) state.putInt("options", optionsTitle);
     }
 
     @Override protected void onDestroy() {
+        if (optionsDialog != null) optionsDialog.dismiss();
         updates.destroy();
         super.onDestroy();
     }
@@ -592,7 +690,7 @@ public final class MainActivity extends Screen {
         }
     }
 
-    private static final class Meter extends View {
+    private final class Meter extends View {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float level;
         Meter(Context context) { super(context); }
