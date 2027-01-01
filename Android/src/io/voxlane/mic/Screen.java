@@ -17,7 +17,6 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -60,13 +59,13 @@ abstract class Screen extends Activity {
     @SuppressWarnings("deprecation")
     void show(View root) {
         root.setBackgroundColor(BG);
+        // Install the decor before touching system bars. On Android 16 a window
+        // can still have no decor here, even during Activity.onCreate().
+        setContentView(root);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         if (Build.VERSION.SDK_INT >= 30) {
+            // AppTheme already sets both icon colors for day and night.
             getWindow().setDecorFitsSystemWindows(false);
-            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) controller.setSystemBarsAppearance(dark ? 0 : light, light);
             root.setOnApplyWindowInsetsListener((v, wi) -> {
                 android.graphics.Insets in = wi.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -77,7 +76,6 @@ abstract class Screen extends Activity {
             int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : light);
         }
-        setContentView(root);
     }
 
     LinearLayout box(boolean horizontal) {

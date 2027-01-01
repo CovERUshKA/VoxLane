@@ -1,5 +1,11 @@
 # Releases
 
+## 1.2.1
+
+- Fixed an Android startup crash when the app tried to configure the system bars before the window was ready. The main screen and QR scanner now use the icon colors defined by the selected theme.
+- If 1.2.0 closes immediately, open the new APK from your browser or file manager and choose Update. Your settings are preserved.
+- The Windows installer and portable app include the updated Android APK.
+
 ## 1.2.0
 
 - Choose System, Light or Dark on Windows, Android and the website. System follows changes on the device. Manual choices are saved separately on each device and in each browser.

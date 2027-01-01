@@ -76,6 +76,12 @@ The script reads back the generated MSI tables, extracts the embedded cabinet an
 
 ## 4. Verification
 
+To test Android startup, boot and unlock a disposable Android 16 (API 36) emulator. Put `adb` on your path and substitute the serial shown by `adb devices`. This installs the APK, forces a cold start and checks that the same process still shows the main screen. Repeat with the next APK signed by the same key to test an in-place update.
+
+```powershell
+./tests/Android-Startup.ps1 -Serial emulator-5554 -Apk ./VoxLane.apk
+```
+
 The following tests use temporary buffers, local named pipes and loopback TLS. They require no phone, physical audio input or installed effect. Run the tests under a regular Windows account with access to same-user named pipes. The transport test uses loopback address `127.0.0.23` on TCP port `46781`.
 
 ```powershell
