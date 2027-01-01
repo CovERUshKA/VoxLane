@@ -52,7 +52,9 @@
     <string name="joining">Verbindung wird aufgebaut…</string>
     <string name="start_help">Prüfen Sie den Mikrofonzugriff und starten Sie die Übertragung bei geöffneter App.</string>
     <string name="leaving">Verbindung wird getrennt…</string>
-    <string name="unplugged">Kopfhörer getrennt. Verbinden Sie sie erneut und starten Sie die Übertragung neu.</string>
+    <string name="bt_switching">Wechsel zu Bluetooth…</string>
+    <string name="bt_waiting">Telefonmikrofon ausgewählt. Sobald das Headset für Anrufe verfügbar ist, wechselt VoxLane zurück.</string>
+    <string name="mic_retry">Mikrofon wird wiederhergestellt…</string>
     <string name="stop">Stoppen</string>
     <string name="start_failed">Start fehlgeschlagen. Schließen Sie andere Aufnahme-Apps und versuchen Sie es erneut.</string>
     <string name="unreachable">PC nicht erreichbar. Prüfen Sie IP-Adresse, WLAN und Windows-Firewall.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Mikrofon und PC-Ton</string>
     <string name="streaming">Sprachübertragung</string>
     <string name="disconnected">Mikrofon getrennt. Verbinden Sie sich erneut.</string>
-    <string name="bt_failed">Bluetooth-Mikrofon nicht verfügbar. Prüfen Sie die Headset-Verbindung.</string>
+    <string name="bt_failed">Bluetooth-Mikrofon nicht verfügbar. Aktivieren Sie Anrufe für das Headset und tippen Sie erneut auf Bluetooth.</string>
     <string name="finish_call">Beenden Sie den Anruf, bevor Sie das Headset-Mikrofon verwenden.</string>
     <string name="connect_headset">Verbinden Sie Ihr Bluetooth-Headset und aktivieren Sie Anrufe dafür.</string>
     <string name="use_phone">Headset-Mikrofon nicht verfügbar. Wählen Sie das Smartphone-Mikrofon.</string>

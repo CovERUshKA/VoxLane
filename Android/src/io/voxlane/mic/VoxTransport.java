@@ -150,6 +150,28 @@ final class VoxTransport implements AutoCloseable {
         Thread watcher = new Thread(() -> receive(in, playback), "VoxLane-playback");
         watcher.setDaemon(true);
         watcher.start();
+        // A Samsung audio driver can block startRecording or stop during a
+        // profile change. Keep the receiver's four-second idle timer independent
+        // of local I/O. Serialize silence with PCM so packets never interleave.
+        Thread heartbeat = new Thread(this::keepAlive, "VoxLane-heartbeat");
+        heartbeat.setDaemon(true);
+        heartbeat.start();
+    }
+
+    private void keepAlive() {
+        try {
+            while (!raw.isClosed()) {
+                Thread.sleep(500);
+                synchronized (this) {
+                    if (!raw.isClosed() && System.nanoTime() - lastWrite >= 500_000_000L)
+                        sendMuted();
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (IOException e) {
+            close();
+        }
     }
 
     private void receive(InputStream stream, Playback playback) {
@@ -178,13 +200,13 @@ final class VoxTransport implements AutoCloseable {
 
     Failure playbackError() { return playbackFailure; }
 
-    void sendMuted() throws IOException {
+    synchronized void sendMuted() throws IOException {
         out.write(silence);
         lastWrite = System.nanoTime();
     }
 
     /** One TLS write per 10 ms frame, BE byte count followed by little-endian PCM. */
-    float send(short[] mono) throws IOException {
+    synchronized float send(short[] mono) throws IOException {
         int size = 2 * mono.length;
         packet[0] = (byte)(size >>> 8);
         packet[1] = (byte)size;

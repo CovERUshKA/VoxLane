@@ -38,7 +38,9 @@ A partir de entonces, cada aplicación busca actualizaciones 15 segundos despué
 4. En la aplicación de Android, pulsa **Escanear código QR**. Escanea el código de la [pantalla de vinculación](../../docs/assets/screens/es/pairing.png) de tu PC, pulsa **Conectar** y permite el acceso al micrófono. Usa el código que muestra tu aplicación en ese momento. Las capturas contienen datos de ejemplo.
 5. En el PC, abre **Audio de Windows**, elige la salida que utiliza el juego y activa el interruptor. Todo el sonido de esa salida, incluidas las notificaciones, se copia al móvil. El dispositivo original sigue reproduciendo el audio.
 
-Usa auriculares para evitar acoples entre los altavoces del PC y el micrófono del móvil. Para usar el micrófono de unos auriculares Bluetooth necesitas Android 12 o posterior, auriculares compatibles con llamadas y permiso para acceder a dispositivos cercanos. La calidad y la latencia dependen de la ruta de audio que utilice Android.
+Usa auriculares para evitar acoples entre los altavoces del PC y el micrófono del móvil.
+
+En Android 12 o posterior, elige **Teléfono** o **Bluetooth** antes o durante la sesión. Permite el acceso a dispositivos cercanos y activa las llamadas de los auriculares. Si se desconectan, VoxLane usa el micrófono y el altavoz del teléfono sin perder la conexión al PC. Se conserva el estado de silencio. Al reconectar los auriculares, volverá a Bluetooth salvo que hayas elegido Teléfono. Para estéreo, usa el micro del teléfono.
 
 ## Conexión con un toque desde Android (opcional, 1.3.0)
 

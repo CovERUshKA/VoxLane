@@ -17,7 +17,7 @@ foreach (bool qrCode in new[] {true,false}){
     bool muted=false, got=false;
     int count=0;
     var buffer = Enumerable.Range(0,1920).Select(i => (byte)i).ToArray();
-    while (!client.HasExited && watch.ElapsedMilliseconds < 10000){
+    while (!client.HasExited && watch.ElapsedMilliseconds < 18000){
         if (server.ReturnPath != null){
            if (server.PhoneMuted) muted=true;
            server.ReturnPath.Submit(buffer);
@@ -28,7 +28,7 @@ foreach (bool qrCode in new[] {true,false}){
     }
     await client.WaitForExitAsync(new CancellationTokenSource(2000).Token);
     Console.WriteLine($"Client {(qrCode ? "QR" : "PIN")} exited {client.ExitCode}, PC received {server.Frames}, PC sent {count} packets, muted={muted}, malformed={stub.Bad}");
-    if (client.ExitCode != 0 || !got || !muted || stub.Bad) throw new Exception("Test failed");
+    if (client.ExitCode != 0 || !got || server.Frames < 90 || !muted || stub.Bad) throw new Exception("Test failed");
     await Task.Delay(300);
 }
 namespace VoxLane {

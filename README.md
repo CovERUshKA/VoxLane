@@ -36,7 +36,9 @@ Choose **Download**, disconnect the audio session, then confirm installation on 
 4. Tap **Scan QR code** inside the Android app. Scan the [pairing screen](docs/assets/pairing.png), tap **Connect** and grant microphone access. Scan your own PC's live code. The screenshots use demo values.
 5. On the PC, select the output playing the game under **Windows audio** and enable its switch. This copies everything playing on that output, including notifications. It does not silence the original device.
 
-The PC speaker and phone microphone can cause feedback. Use headphones. Bluetooth headset microphone mode requires Android 12+, a compatible device and nearby-device permission. Quality and latency depend on the Android audio route.
+Use headphones to avoid feedback. Bluetooth call mode can reduce playback quality.
+
+On Android 12 or later, choose **Phone** or **Bluetooth** before or during a session. Allow Nearby devices and enable calls for the headset. If it disconnects, VoxLane keeps the PC connection and switches to the phone mic and speaker. If the mic was muted, it stays muted. Reconnecting the headset restores Bluetooth unless you chose Phone. For stereo, use the phone mic.
 
 ## One-tap connection from Android (optional, 1.3.0)
 

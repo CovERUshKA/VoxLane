@@ -58,6 +58,14 @@ jobs:
             Android/src/io/voxlane/mic/{ScannerGeometry,Pairing}.java tests/android-scanner/ScannerTest.java
           java -cp 'tests/android-scanner/classes:deps/*' io.voxlane.mic.ScannerTest
 
+      - name: Check Bluetooth input changes, fallback and mute
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tests/android-audio/classes
+          javac -encoding UTF-8 -d tests/android-audio/classes Android/src/io/voxlane/mic/{AudioRoute,AudioFrames}.java tests/android-audio/RouteTest.java
+          java -cp tests/android-audio/classes io.voxlane.mic.RouteTest
+
       - name: Record APK hash
         id: digest
         shell: pwsh

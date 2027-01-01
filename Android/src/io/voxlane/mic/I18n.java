@@ -105,7 +105,6 @@ final class I18n {
             case "start_failed": return R.string.start_failed;
             case "start_help": return R.string.start_help;
             case "tls_failed": return R.string.tls_failed;
-            case "unplugged": return R.string.unplugged;
             case "unreachable": return R.string.unreachable;
             case "use_phone": return R.string.use_phone;
             default: return R.string.start_failed;

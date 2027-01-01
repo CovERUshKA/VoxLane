@@ -52,7 +52,9 @@
     <string name="joining">Conectando…</string>
     <string name="start_help">Verifique a permissão do microfone e inicie a transmissão com o aplicativo aberto.</string>
     <string name="leaving">Desconectando…</string>
-    <string name="unplugged">Fones desconectados. Reconecte os fones e reinicie a transmissão.</string>
+    <string name="bt_switching">Mudando para Bluetooth…</string>
+    <string name="bt_waiting">Microfone do celular selecionado. O VoxLane voltará aos fones quando eles estiverem disponíveis para chamadas.</string>
+    <string name="mic_retry">Restaurando o microfone…</string>
     <string name="stop">Parar</string>
     <string name="start_failed">Não foi possível iniciar a transmissão. Feche os outros apps de gravação e tente novamente.</string>
     <string name="unreachable">PC inacessível. Confira o IP, a rede Wi-Fi e o firewall do Windows.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Microfone e áudio do PC</string>
     <string name="streaming">Transmitindo voz</string>
     <string name="disconnected">Microfone desconectado. Conecte-se novamente.</string>
-    <string name="bt_failed">Microfone Bluetooth indisponível. Verifique a conexão dos fones.</string>
+    <string name="bt_failed">Microfone Bluetooth indisponível. Ative as chamadas nos fones e toque em Bluetooth novamente.</string>
     <string name="finish_call">Encerre a chamada antes de usar o microfone dos fones.</string>
     <string name="connect_headset">Conecte os fones Bluetooth e habilite as chamadas neles.</string>
     <string name="use_phone">Não foi possível ativar o microfone dos fones. Escolha o do celular.</string>

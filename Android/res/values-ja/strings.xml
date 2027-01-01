@@ -52,7 +52,9 @@
     <string name="joining">接続中…</string>
     <string name="start_help">マイクの権限を確認し、アプリを開いたまま送信を開始してください。</string>
     <string name="leaving">切断中…</string>
-    <string name="unplugged">ヘッドホンが切断されました。接続し直して送信を再開してください。</string>
+    <string name="bt_switching">Bluetooth に切り替え中…</string>
+    <string name="bt_waiting">スマートフォンのマイクを選択中です。ヘッドセットで通話できるようになると自動で切り替わります。</string>
+    <string name="mic_retry">マイクを復旧中…</string>
     <string name="stop">停止</string>
     <string name="start_failed">送信を開始できません。他の録音アプリを閉じてもう一度お試しください。</string>
     <string name="unreachable">PC に接続できません。IP アドレス、Wi-Fi、Windows ファイアウォールを確認してください。</string>
@@ -66,7 +68,7 @@
     <string name="duplex">マイクと PC の音声</string>
     <string name="streaming">音声を送信中</string>
     <string name="disconnected">マイクが切断されました。接続し直してください。</string>
-    <string name="bt_failed">Bluetooth マイクを使えません。ヘッドセットの接続を確認してください。</string>
+    <string name="bt_failed">Bluetooth マイクが使えません。ヘッドセットの通話を有効にして、もう一度 Bluetooth をタップしてください。</string>
     <string name="finish_call">通話を終了してからヘッドセットのマイクを使ってください。</string>
     <string name="connect_headset">Bluetooth ヘッドセットを接続し、通話を有効にしてください。</string>
     <string name="use_phone">ヘッドセットのマイクを使えません。スマートフォンのマイクを選んでください。</string>

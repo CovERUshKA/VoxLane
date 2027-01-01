@@ -52,7 +52,9 @@
     <string name="joining">Connexion…</string>
     <string name="start_help">Vérifiez l’accès au micro et démarrez la transmission avec l’application ouverte.</string>
     <string name="leaving">Déconnexion…</string>
-    <string name="unplugged">Casque déconnecté. Reconnectez-le et relancez la transmission.</string>
+    <string name="bt_switching">Passage au Bluetooth…</string>
+    <string name="bt_waiting">Micro du téléphone sélectionné. VoxLane repassera au casque quand il sera disponible pour les appels.</string>
+    <string name="mic_retry">Rétablissement du micro…</string>
     <string name="stop">Arrêter</string>
     <string name="start_failed">Échec du démarrage. Fermez les autres applications d’enregistrement et réessayez.</string>
     <string name="unreachable">PC inaccessible. Vérifiez l’adresse IP, le Wi-Fi et le pare-feu Windows.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Micro et son du PC</string>
     <string name="streaming">Transmission de la voix</string>
     <string name="disconnected">Micro déconnecté. Reconnectez-vous.</string>
-    <string name="bt_failed">Micro Bluetooth indisponible. Vérifiez la connexion du casque.</string>
+    <string name="bt_failed">Micro Bluetooth indisponible. Activez les appels pour le casque et appuyez à nouveau sur Bluetooth.</string>
     <string name="finish_call">Terminez l’appel avant d’utiliser le micro du casque.</string>
     <string name="connect_headset">Connectez le casque Bluetooth et activez les appels sur ce dernier.</string>
     <string name="use_phone">Impossible d’activer le micro du casque. Sélectionnez celui du téléphone.</string>

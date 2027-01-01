@@ -38,7 +38,9 @@ Danach sucht jede App 15 Sekunden nach dem Start und anschließend alle 6 Stunde
 4. Tippen Sie in VoxLane auf **QR-Code scannen**. Scannen Sie den Code auf dem [Verbindungsbildschirm](../../docs/assets/screens/de/pairing.png) Ihres PCs. Tippen Sie auf **Verbinden** und erlauben Sie den Mikrofonzugriff. Verwenden Sie den aktuellen Code Ihrer App. Die Abbildungen zeigen nur Beispieldaten.
 5. Wählen Sie am PC unter **Windows-Audio** das Ausgabegerät des Spiels und aktivieren Sie den Schalter. Sämtliche Töne dieses Ausgangs, auch Benachrichtigungen, werden zusätzlich an das Smartphone gesendet. Der ursprüngliche Ausgang bleibt hörbar.
 
-Verwenden Sie Kopfhörer, um Rückkopplungen zwischen PC-Lautsprechern und Smartphone-Mikrofon zu vermeiden. Für das Mikrofon eines Bluetooth-Headsets benötigen Sie Android 12 oder neuer, ein Headset mit Anruffunktion und die Berechtigung **Geräte in der Nähe**. Klangqualität und Verzögerung hängen vom verwendeten Audiomodus unter Android ab.
+Verwenden Sie Kopfhörer, um Rückkopplungen zwischen PC-Lautsprechern und Smartphone-Mikrofon zu vermeiden.
+
+Ab Android 12 können Sie vor oder während der Verbindung zwischen **Smartphone** und **Bluetooth** wechseln. Erlauben Sie den Zugriff auf Geräte in der Nähe und aktivieren Sie Anrufe für das Headset. Bei einer Trennung wechselt VoxLane zum Mikrofon und Lautsprecher des Smartphones. Die PC-Verbindung und die Stummschaltung bleiben erhalten. Bluetooth wird bei erneuter Verbindung wieder aktiv, sofern Sie nicht Smartphone gewählt haben. Für Stereo nutzen Sie das Smartphonemikrofon.
 
 ## Über die Android-Schnelleinstellungen verbinden (optional, 1.3.0)
 

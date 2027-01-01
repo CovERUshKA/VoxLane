@@ -52,7 +52,9 @@
     <string name="joining">Подключение…</string>
     <string name="start_help">Проверьте разрешение на микрофон и запустите передачу в открытом приложении.</string>
     <string name="leaving">Отключение…</string>
-    <string name="unplugged">Наушники отключены. Подключите их и запустите передачу снова.</string>
+    <string name="bt_switching">Переключение на Bluetooth…</string>
+    <string name="bt_waiting">Выбран микрофон телефона. Когда наушники станут доступны для звонков, VoxLane переключится на них.</string>
+    <string name="mic_retry">Восстановление микрофона…</string>
     <string name="stop">Остановить</string>
     <string name="start_failed">Не удалось запустить передачу. Закройте другие программы записи и повторите.</string>
     <string name="unreachable">ПК недоступен. Проверьте адрес, общую сеть Wi-Fi и брандмауэр Windows.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Микрофон и звук ПК</string>
     <string name="streaming">Передача голоса</string>
     <string name="disconnected">Микрофон отключён. Подключитесь снова.</string>
-    <string name="bt_failed">Микрофон Bluetooth недоступен. Проверьте подключение наушников.</string>
+    <string name="bt_failed">Микрофон Bluetooth недоступен. Разрешите звонки для наушников и снова нажмите Bluetooth.</string>
     <string name="finish_call">Завершите звонок перед включением микрофона наушников.</string>
     <string name="connect_headset">Подключите наушники Bluetooth и разрешите для них звонки.</string>
     <string name="use_phone">Не удалось включить микрофон наушников. Выберите микрофон телефона.</string>

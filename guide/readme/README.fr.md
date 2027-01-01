@@ -38,7 +38,9 @@ Chaque application recherche ensuite les mises à jour 15 secondes après le lan
 4. Dans l’application Android, touchez **Scanner le code QR**. Scannez le code affiché sur [l’écran de jumelage](../../docs/assets/screens/fr/pairing.png) de votre PC. Touchez **Se connecter** et autorisez l’accès au micro. Utilisez le code actuellement affiché sur votre PC. Les captures d’écran ne contiennent que des exemples.
 5. Sur le PC, sous **Audio Windows**, sélectionnez la sortie utilisée par le jeu et activez l’interrupteur. Tous les sons de cette sortie, y compris les notifications, sont également transmis au téléphone. La sortie d’origine reste active.
 
-Utilisez des écouteurs pour éviter l’effet Larsen entre les haut-parleurs du PC et le micro du téléphone. Pour utiliser le micro d’un casque Bluetooth, il faut Android 12 ou une version ultérieure, un casque compatible avec les appels et l’autorisation d’accéder aux appareils à proximité. La qualité et la latence dépendent du mode audio utilisé par Android.
+Utilisez des écouteurs pour éviter l’effet Larsen entre les haut-parleurs du PC et le micro du téléphone.
+
+Sous Android 12 ou version ultérieure, choisissez **Téléphone** ou **Bluetooth** avant ou pendant la session. Autorisez les appareils à proximité et activez les appels pour le casque. Si le casque se déconnecte, VoxLane utilise le micro et le haut-parleur du téléphone sans perdre la connexion au PC. Le micro coupé reste coupé. Le casque est repris à la reconnexion sauf si vous avez choisi Téléphone. Pour la stéréo, utilisez le micro du téléphone.
 
 ## Connexion en un geste depuis Android (facultatif, 1.3.0)
 

@@ -1,5 +1,12 @@
 # Releases
 
+## 1.4.0
+
+- Switch between Phone and Bluetooth microphones while connected on Android 12 and later. The live screen shows the selected route and reports when the headset is unavailable.
+- Unplugging headphones keeps the same PC session. The phone microphone takes over and Windows audio can play through the phone speaker. Mute is preserved. Bluetooth resumes when the headset reconnects unless Phone was selected manually.
+- Check the actual headset input after Android routes the call. Recover the recorder and playback independently, and keep the network connection alive through audio driver stalls.
+- The Windows installer and portable app include the updated Android APK. The receiver protocol is unchanged.
+
 ## 1.3.1
 
 - Install VoxLane with the standard Inno Setup wizard in ten languages. Choose a local folder, get a Start menu shortcut and optionally add a desktop shortcut.

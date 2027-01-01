@@ -35,7 +35,7 @@ import android.widget.Toast;
 import java.util.function.IntConsumer;
 
 public final class MainActivity extends Screen {
-    private static final int CAMERA = 1, AUDIO = 2, NOTIFY = 3, SCAN = 4, BLUETOOTH = 5;
+    private static final int CAMERA = 1, AUDIO = 2, NOTIFY = 3, SCAN = 4, BLUETOOTH = 5, LIVE_BT = 6;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final int[] rates = {48000, 24000, 16000};
     private final TextView[] choices = new TextView[3];
@@ -44,6 +44,9 @@ public final class MainActivity extends Screen {
     private LinearLayout idle, live, manual, scanned, manualEntry, manualButton, returnAudio;
     private TextView badge, host, error, status, labelMic, liveInfo, sound, qualityHint;
     private TextView phoneMic, headsetMic, routeHint, receiving;
+    private TextView livePhone, liveBluetooth, liveRouteHint;
+    private AudioRoute.State lastRoute;
+    private boolean lastDenoise;
     private ImageView mic;
     private EditText ip, pin;
     private Switch noise, listen, startMuted;
@@ -448,6 +451,18 @@ public final class MainActivity extends Screen {
         prefs.edit().putBoolean("bluetooth", bt).apply();
     }
 
+    private void switchLive(boolean bt) {
+        if (!MicService.running || MicService.status == R.string.leaving) return;
+        if (bt && Build.VERSION.SDK_INT >= 31 &&
+                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, LIVE_BT);
+            return;
+        }
+        if (bt && bluetooth && (MicService.routeState == AudioRoute.State.HEADSET ||
+                MicService.routeState == AudioRoute.State.SWITCHING)) return;
+        if (MicService.chooseMicrophone(bt)) source(bt);
+    }
+
     private void selectRate() {
         for (int i = 0; i < rates.length; i++) select(choices[i], rates[i] == rate);
         qualityHint.setText(rate == 48000 ? getString(R.string.high_quality)
@@ -493,6 +508,16 @@ public final class MainActivity extends Screen {
             update();
         });
         meter = put(top, new Meter(this), FULL, dp(24), 12);
+        if (Build.VERSION.SDK_INT >= 31) {
+            LinearLayout sources = segmented(top);
+            livePhone = choice(sources, getString(R.string.phone), v -> switchLive(false));
+            liveBluetooth = choice(sources, "Bluetooth", v -> switchLive(true));
+            livePhone.setContentDescription(getString(R.string.microphone) + " · " + getString(R.string.phone));
+            liveBluetooth.setContentDescription(getString(R.string.microphone) + " · Bluetooth");
+            liveRouteHint = put(top, center("", 13, SUB, false), FULL, AUTO, 8);
+            liveRouteHint.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        }
+        sound = put(top, center("", 13, SUB, false), FULL, AUTO, 8);
         labelMic = put(top, center("", 16, ON_BLUE, true), FULL, AUTO, 18);
         labelMic.setMinimumHeight(dp(52));
         labelMic.setPadding(dp(16), dp(10), dp(16), dp(10));
@@ -507,7 +532,6 @@ public final class MainActivity extends Screen {
         titleIcon(put(returnAudio, label(getString(R.string.system_audio), 16, INK, true), FULL, AUTO, 0), Glyph.PHONES);
         pcMeter = put(returnAudio, new Meter(this), FULL, dp(22), 12);
         receiving = put(returnAudio, label("", 14, SUB, false), FULL, AUTO, 10);
-        sound = put(live, center("", 14, SUB, false), FULL, AUTO, 16);
         put(live, center(getString(R.string.select_input), 14, SUB, false), FULL, AUTO, 12);
     }
 
@@ -694,7 +718,11 @@ public final class MainActivity extends Screen {
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(request, permissions, grants);
         boolean granted = grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED;
-        if (request == CAMERA) {
+        if (request == LIVE_BT) {
+            if (granted && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED)
+                switchLive(true);
+            else Toast.makeText(this, R.string.devices_permission, Toast.LENGTH_LONG).show();
+        } else if (request == CAMERA) {
             if (granted) scan();
             else {
                 expandManual();
@@ -792,12 +820,27 @@ public final class MainActivity extends Screen {
             return;
         }
         int message = MicService.status;
-        if (changed || lastStatus != message) {
+        AudioRoute.State route = MicService.routeState;
+        if (changed || lastStatus != message || lastRoute != route || lastDenoise != MicService.denoiseEnabled) {
             lastStatus = message;
+            lastRoute = route;
+            lastDenoise = MicService.denoiseEnabled;
+            boolean bt = route == AudioRoute.State.HEADSET;
+            boolean switching = route == AudioRoute.State.SWITCHING;
+            if (livePhone != null) {
+                select(livePhone, !bt && !switching);
+                select(liveBluetooth, bt || switching);
+                int hint = switching && mode == 2 ? R.string.bt_switching : route == AudioRoute.State.WAITING
+                        ? R.string.bt_waiting : route == AudioRoute.State.FAILED
+                        ? R.string.bt_failed : route == AudioRoute.State.CALL ? R.string.finish_call : 0;
+                liveRouteHint.setVisibility(hint == 0 ? View.GONE : View.VISIBLE);
+                if (hint != 0) liveRouteHint.setText(hint);
+            }
             status.setText(lastStatus);
             liveInfo.setText(getString(R.string.pc) + "  ·  " + MicService.host);
             int hz = MicService.sampleRate;
-            sound.setText(mode == 1 ? "" : (MicService.headset ? "Bluetooth" : getString(R.string.phone)) + "  ·  "
+            sound.setVisibility(mode == 1 || switching ? View.GONE : View.VISIBLE);
+            sound.setText(getString(R.string.microphone) + " · " + (bt ? "Bluetooth" : getString(R.string.phone)) + "  ·  "
                     + java.text.NumberFormat.getNumberInstance(getResources().getConfiguration().getLocales().get(0)).format(hz / 1000.0) + " " + getString(R.string.khz)
                     + (MicService.denoiseEnabled ? "  ·  " + getString(R.string.noise) : ""));
         }

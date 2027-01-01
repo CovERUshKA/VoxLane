@@ -52,7 +52,9 @@
     <string name="joining">Connecting…</string>
     <string name="start_help">Check mic access and start streaming with the app open.</string>
     <string name="leaving">Disconnecting…</string>
-    <string name="unplugged">Headphones disconnected. Reconnect them and start streaming again.</string>
+    <string name="bt_switching">Switching to Bluetooth…</string>
+    <string name="bt_waiting">Phone mic selected. VoxLane will switch back when a headset is available for calls.</string>
+    <string name="mic_retry">Restoring microphone…</string>
     <string name="stop">Stop</string>
     <string name="start_failed">Could not start streaming. Close other recording apps and try again.</string>
     <string name="unreachable">PC unreachable. Check the IP, Wi-Fi network and Windows Firewall.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Mic and PC audio</string>
     <string name="streaming">Streaming voice</string>
     <string name="disconnected">Mic disconnected. Reconnect to the PC.</string>
-    <string name="bt_failed">Bluetooth mic unavailable. Check the headset connection.</string>
+    <string name="bt_failed">Bluetooth mic unavailable. Enable calls for the headset and tap Bluetooth to retry.</string>
     <string name="finish_call">End the call before using the headset mic.</string>
     <string name="connect_headset">Connect a Bluetooth headset and enable calls for it.</string>
     <string name="use_phone">Could not start the headset mic. Choose the phone mic.</string>

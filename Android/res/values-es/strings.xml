@@ -52,7 +52,9 @@
     <string name="joining">Conectando…</string>
     <string name="start_help">Comprueba el permiso del micrófono e inicia la transmisión con la aplicación abierta.</string>
     <string name="leaving">Desconectando…</string>
-    <string name="unplugged">Auriculares desconectados. Vuelve a conectarlos e inicia la transmisión de nuevo.</string>
+    <string name="bt_switching">Cambiando a Bluetooth…</string>
+    <string name="bt_waiting">Micrófono del teléfono seleccionado. VoxLane volverá a los auriculares cuando estén disponibles para llamadas.</string>
+    <string name="mic_retry">Restableciendo micrófono…</string>
     <string name="stop">Detener</string>
     <string name="start_failed">No se pudo transmitir. Cierra otras aplicaciones de grabación e inténtalo de nuevo.</string>
     <string name="unreachable">PC inaccesible. Comprueba la IP, la red Wi-Fi y el firewall de Windows.</string>
@@ -66,7 +68,7 @@
     <string name="duplex">Micrófono y audio del PC</string>
     <string name="streaming">Transmitiendo voz</string>
     <string name="disconnected">Micrófono desconectado. Vuelve a conectar.</string>
-    <string name="bt_failed">Micro Bluetooth no disponible. Comprueba los auriculares.</string>
+    <string name="bt_failed">Micrófono Bluetooth no disponible. Activa las llamadas para los auriculares y pulsa Bluetooth de nuevo.</string>
     <string name="finish_call">Termina la llamada antes de usar el micro de los auriculares.</string>
     <string name="connect_headset">Conecta los auriculares Bluetooth y activa las llamadas para ellos.</string>
     <string name="use_phone">No se pudo activar el micro de los auriculares. Elige el del móvil.</string>

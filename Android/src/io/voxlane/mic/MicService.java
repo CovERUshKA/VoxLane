@@ -7,19 +7,12 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.media.AudioFormat;
-import android.media.AudioManager;
-import android.media.AudioRecord;
-import android.media.MediaRecorder;
-import android.media.audiofx.NoiseSuppressor;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
@@ -32,7 +25,8 @@ import io.voxlane.mic.VoxTransport.Failure;
 
 /** Started only by a visible activity after a user action. No persistent pairing or capture. */
 public final class MicService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
-    public static volatile boolean running, connected, muted, denoiseEnabled, listening, headset;
+    public static volatile boolean running, connected, muted, denoiseEnabled, listening;
+    static volatile AudioRoute.State routeState = AudioRoute.State.PHONE;
     static volatile boolean foreground, trustedSession;
     public static volatile int sampleRate;
     public static volatile float peak, pcPeak;
@@ -50,14 +44,13 @@ public final class MicService extends Service implements SharedPreferences.OnSha
     private static volatile Session active;
     private final Handler main = new Handler(Looper.getMainLooper());
     private Session owner;
-    private BroadcastReceiver unplugged;
 
     private static final class Session {
         final VoxTransport.Pairing pairing;
         final int rate;
-        final boolean denoise, listen, headsetMic;
+        final boolean denoise, listen;
+        volatile int choice; // Low bit selects Bluetooth, a new value also permits an explicit retry.
         volatile boolean cancelled;
-        volatile String stopReason = "";
         volatile Thread worker;
         volatile VoxTransport link;
 
@@ -66,7 +59,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
             this.rate = rate;
             this.denoise = denoise;
             this.listen = listen;
-            this.headsetMic = headsetMic;
+            choice = headsetMic ? 1 : 0;
         }
 
         void cancel() {
@@ -94,7 +87,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
                 throw new Failure("bt_required");
             active = new Session(new VoxTransport.Pairing(pc.ip, pc.key, pc.fingerprint), rate, denoise, listen, headsetMic);
             listening = listen;
-            headset = headsetMic;
+            routeState = headsetMic ? AudioRoute.State.SWITCHING : AudioRoute.State.PHONE;
             muted = startMuted;
             host = pc.ip;
             running = true;
@@ -117,6 +110,14 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         MicTile.refresh();
     }
 
+    static synchronized boolean chooseMicrophone(boolean bluetooth) {
+        Session s = active;
+        if (s == null || s.cancelled) return false;
+        s.choice = ((s.choice & ~1) + 2) | (bluetooth ? 1 : 0);
+        synchronized (s) { s.notifyAll(); }
+        return true;
+    }
+
     public static synchronized void toggleMute() {
         Session s = active;
         if (s == null || s.cancelled) return;
@@ -131,7 +132,8 @@ public final class MicService extends Service implements SharedPreferences.OnSha
 
     private static synchronized void reset(String message) {
         active = null;
-        connected = muted = denoiseEnabled = listening = headset = false;
+        connected = muted = denoiseEnabled = listening = false;
+        routeState = AudioRoute.State.PHONE;
         peak = pcPeak = sampleRate = 0;
         lastPcAudio = 0;
         host = "";
@@ -186,19 +188,6 @@ public final class MicService extends Service implements SharedPreferences.OnSha
             configureChannel();
             startForeground(NOTICE, notification());
             foreground = true;
-            if (s.listen || s.headsetMic) {
-                unplugged = new BroadcastReceiver() {
-                    @Override public void onReceive(Context ctx, Intent i) {
-                        if (active == s && AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(i.getAction())) {
-                            s.stopReason = "unplugged";
-                            s.cancel();
-                        }
-                    }
-                };
-                IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
-                if (Build.VERSION.SDK_INT >= 33) registerReceiver(unplugged, filter, Context.RECEIVER_NOT_EXPORTED);
-                else registerReceiver(unplugged, filter);
-            }
             s.worker = new Thread(() -> runSession(s), "VoxLane-microphone");
             s.worker.start();
         } catch (RuntimeException ex) {
@@ -207,16 +196,9 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         return START_NOT_STICKY;
     }
 
-    private void unregisterAudioListener() {
-        if (unplugged == null) return;
-        try { unregisterReceiver(unplugged); } catch (IllegalArgumentException ignored) { }
-        unplugged = null;
-    }
-
     @Override public void onDestroy() {
         if (Build.VERSION.SDK_INT < 33)
             I18n.preferences(this).unregisterOnSharedPreferenceChangeListener(this);
-        unregisterAudioListener();
         if (owner != null && owner == active) owner.cancel();
         super.onDestroy();
     }
@@ -253,10 +235,9 @@ public final class MicService extends Service implements SharedPreferences.OnSha
 
     private void finishSession(Session s, String reason) {
         if (active != s) return;
-        unregisterAudioListener();
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
-        reset(s.cancelled ? s.stopReason : reason);
+        reset(s.cancelled ? "" : reason);
     }
 
     @SuppressWarnings("deprecation")
@@ -275,10 +256,7 @@ public final class MicService extends Service implements SharedPreferences.OnSha
                     wifi.acquire();
                 }
             } catch (RuntimeException ignored) { } // Also works on USB tethering without Wi-Fi.
-            try (PhoneAudio route = new PhoneAudio(this)) {
-                if (s.headsetMic && !s.cancelled) route.chooseHeadset();
-                if (!s.cancelled) stream(s, route);
-            }
+            if (!s.cancelled) stream(s);
         } catch (Failure e) {
             failure = e.getMessage();
         } catch (SecurityException e) {
@@ -295,149 +273,117 @@ public final class MicService extends Service implements SharedPreferences.OnSha
         }
     }
 
-    private void stream(Session s, PhoneAudio route) throws Failure, InterruptedException {
+    private void stream(Session s) throws Failure, InterruptedException {
         long deadline = 0;
         boolean onceConnected = false;
-        try (Capture mic = new Capture(s)) {
-            route.preferInput(mic.record);
-            sampleRate = mic.rate;
-            while (!s.cancelled) {
-                try (PhoneAudio.Playback playback = s.listen ? new PhoneAudio.Playback(s.headsetMic) : null;
-                     VoxTransport transport = new VoxTransport()) {
-                    s.link = transport;
-                    if (s.cancelled) return;
-                    transport.connect(s.pairing, mic.rate, playback);
-                    if (s.cancelled) return;
-                    onceConnected = connected = true;
-                    deadline = 0;
-                    mic.transmit(s, transport, route);
-                } catch (IOException e) {
-                    if (s.cancelled) return;
-                    if (s.link != null && s.link.playbackError() != null) throw s.link.playbackError();
-                    if (!onceConnected)
-                        throw new Failure("unreachable");
-                    if (deadline == 0) deadline = SystemClock.elapsedRealtime() + 12000;
-                    update(s, R.string.reconnect);
-                } catch (Failure e) {
-                    // A receiver can still be releasing the previous connection after Wi-Fi loss.
-                    if (!e.temporary || deadline == 0) throw e;
-                } finally {
-                    connected = false;
-                    peak = 0;
-                    s.link = null;
-                    mic.pause();
-                }
-                if (deadline != 0 && !s.cancelled) {
-                    Thread.sleep(650);
-                    if (SystemClock.elapsedRealtime() >= deadline)
-                        throw new Failure("lost");
-                }
+        sampleRate = PhoneAudio.chooseRate(s.rate);
+        while (!s.cancelled) {
+            try (PhoneAudio audio = new PhoneAudio(this, sampleRate, s.denoise, s.listen);
+                 VoxTransport transport = new VoxTransport()) {
+                s.link = transport;
+                if (s.cancelled) return;
+                transport.connect(s.pairing, sampleRate, audio.playback);
+                if (s.cancelled) return;
+                onceConnected = connected = true;
+                deadline = 0;
+                transmit(s, transport, audio);
+            } catch (IOException e) {
+                if (s.cancelled) return;
+                if (s.link != null && s.link.playbackError() != null) throw s.link.playbackError();
+                if (!onceConnected) throw new Failure("unreachable");
+                if (deadline == 0) deadline = SystemClock.elapsedRealtime() + 12000;
+                update(s, R.string.reconnect);
+            } catch (Failure e) {
+                if (!e.temporary || deadline == 0) throw e;
+            } finally {
+                connected = false;
+                peak = 0;
+                s.link = null;
+            }
+            if (deadline != 0 && !s.cancelled) {
+                Thread.sleep(650);
+                if (SystemClock.elapsedRealtime() >= deadline) throw new Failure("lost");
             }
         }
     }
 
-    private final class Capture implements AutoCloseable {
-        private final AudioRecord record;
-        private final int rate;
-        private final short[] frame;
-        private NoiseSuppressor suppressor;
-        private boolean recording;
-
-        Capture(Session s) throws Failure {
-            record = openRecord(s);
-            rate = record.getSampleRate();
-            frame = new short[rate / 100];
-            try {
-                if (s.denoise && NoiseSuppressor.isAvailable()) {
-                    suppressor = NoiseSuppressor.create(record.getAudioSessionId());
-                    if (suppressor != null) {
-                        suppressor.setEnabled(true);
-                        denoiseEnabled = suppressor.getEnabled();
-                    }
-                }
-            } catch (RuntimeException ignored) { } // Optional OEM effect.
-        }
-
-        private AudioRecord openRecord(Session s) throws Failure {
-            int voice = s.headsetMic ? MediaRecorder.AudioSource.VOICE_COMMUNICATION
-                    : s.denoise ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.VOICE_RECOGNITION;
-            int mono = AudioFormat.CHANNEL_IN_MONO, pcm = AudioFormat.ENCODING_PCM_16BIT;
-            for (int hz : new int[]{s.rate, 48000, 44100, 16000}) {
-                int min = AudioRecord.getMinBufferSize(hz, mono, pcm);
-                if (min <= 0) continue;
-                for (int source : new int[]{voice, MediaRecorder.AudioSource.MIC}) {
-                    try {
-                        AudioRecord candidate = new AudioRecord(source, hz, mono, pcm,
-                                Math.max(2 * min, (hz / 100) * 2 * 4));
-                        if (candidate.getState() == AudioRecord.STATE_INITIALIZED) return candidate;
-                        candidate.release();
-                    } catch (IllegalArgumentException | IllegalStateException ignored) { }
+    private void transmit(Session s, VoxTransport transport, PhoneAudio audio)
+            throws IOException, InterruptedException {
+        AudioRoute route = new AudioRoute(audio);
+        short[] frame = new short[audio.rate / 100];
+        int choice = -1, offset = 0;
+        long lastSample = 0, retryAt = 0, nextSilence = 0;
+        while (!s.cancelled) {
+            int requested = s.choice;
+            boolean paused = muted;
+            long now = SystemClock.elapsedRealtime();
+            if (requested != choice) {
+                choice = requested;
+                route.request((choice & 1) != 0);
+                retryAt = 0;
+            }
+            boolean previouslyHeadset = route.usingHeadset();
+            route.tick(now, paused, audio.changed());
+            if (previouslyHeadset != route.usingHeadset()) retryAt = 0;
+            if (paused) {
+                if (audio.recording()) audio.closeInput();
+                retryAt = 0;
+            } else if (!audio.recording() && now >= retryAt) {
+                offset = 0;
+                if (audio.startInput()) {
+                    lastSample = SystemClock.elapsedRealtime();
+                    retryAt = 0;
+                } else {
+                    if (!route.switching()) route.fail(now);
+                    retryAt = now + (route.switching() ? 200 : 550);
                 }
             }
-            throw new Failure("mic_unavailable");
-        }
 
-        void transmit(Session s, VoxTransport transport, PhoneAudio route)
-                throws IOException, Failure, InterruptedException {
-            boolean paused = false;
-            int frames = 0;
-            int waitingForBluetooth = 0;
-            while (!s.cancelled) {
-                if (muted) {
-                    if (!paused) {
-                        pause();
-                        paused = true;
-                        update(s, s.listen ? R.string.listen_muted : R.string.muted_status);
-                    }
+            // The mic and playback are disposable. Neither changing nor losing a
+            // device changes the negotiated sample rate, mute flag or TLS session.
+            boolean recovering = !paused && !audio.recording() && !route.switching();
+            int message = paused ? (s.listen ? R.string.listen_muted : R.string.muted_status)
+                    : recovering ? R.string.mic_retry
+                    : route.switching() ? R.string.bt_switching
+                    : s.listen ? R.string.duplex : R.string.streaming;
+            if (message != status || routeState != route.state()) {
+                routeState = route.state();
+                update(s, message);
+            }
+            if (paused || recovering || route.switching()) {
+                offset = 0;
+                peak = 0;
+                if (now >= nextSilence) {
                     transport.sendMuted();
-                    synchronized (s) { if (muted && !s.cancelled) s.wait(250); }
-                    continue;
+                    nextSilence = now + 240;
                 }
-                if (!recording) {
-                    try { record.startRecording(); }
-                    catch (IllegalStateException ex) { throw new Failure("mic_failed"); }
-                    recording = record.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING;
-                    if (!recording) throw new Failure("mic_busy");
-                    paused = false;
-                    frames = 0;
-                    waitingForBluetooth = 0;
-                    update(s, s.listen ? R.string.duplex : R.string.streaming);
+            } else nextSilence = 0;
+            if (paused || !audio.recording()) {
+                synchronized (s) {
+                    if (!s.cancelled && paused == muted && choice == s.choice) s.wait(100);
                 }
-                int n = 0;
-                while (n < frame.length && !s.cancelled && !muted) {
-                    int got = record.read(frame, n, frame.length - n, AudioRecord.READ_BLOCKING);
-                    if (got <= 0) throw new Failure("disconnected");
-                    n += got;
-                }
-                if (n == frame.length && !s.cancelled && !muted) {
-                    if (s.headsetMic && frames % 25 == 0 && !route.inputReady(record)) {
-                        // Some phones complete the Bluetooth route shortly after starting capture.
-                        // Keep the connection alive but never transmit these fallback mic samples.
-                        if (waitingForBluetooth >= 150)
-                            throw new Failure("bt_failed");
-                        if (waitingForBluetooth++ % 25 == 0) transport.sendMuted();
-                        peak = 0;
-                        continue;
-                    }
-                    ++frames;
-                    waitingForBluetooth = 0;
+                continue;
+            }
+
+            int n = audio.read(frame, offset);
+            if (n < 0 || (n == 0 && now - lastSample > 1500)) {
+                audio.closeInput();
+                if (route.usingHeadset() && !route.switching()) route.fail(now);
+                retryAt = now + 120;
+                continue;
+            }
+            if (n == 0) {
+                Thread.sleep(3);
+                continue;
+            }
+            lastSample = now;
+            if (route.switching()) continue; // Drain unverified samples during SCO/LE negotiation.
+            offset += n;
+            if (offset == frame.length) {
+                if (!s.cancelled && !muted && choice == s.choice)
                     peak = Math.max(peak * 0.88f, transport.send(frame));
-                }
+                offset = 0;
             }
-        }
-
-        void pause() {
-            if (recording) {
-                try { record.stop(); } catch (IllegalStateException ignored) { }
-                recording = false;
-            }
-            peak = 0;
-        }
-
-        @Override public void close() {
-            pause();
-            if (suppressor != null) suppressor.release();
-            record.release();
         }
     }
 }
