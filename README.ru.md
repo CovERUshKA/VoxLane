@@ -1,8 +1,10 @@
+[English](README.md) · **Русский** · [Deutsch](guide/readme/README.de.md) · [Español](guide/readme/README.es.md) · [Français](guide/readme/README.fr.md) · [Português (BR)](guide/readme/README.pt-BR.md) · [Українська](guide/readme/README.uk.md) · [简体中文](guide/readme/README.zh-CN.md) · [日本語](guide/readme/README.ja.md) · [한국어](guide/readme/README.ko.md)
+
 # VoxLane
 
 Говорите в игре через микрофон телефона и слушайте компьютер в наушниках, подключённых к Android. Оба потока работают одновременно в домашней сети. Все функции бесплатны, регистрация не нужна. Приложения и сайт подхватывают язык системы. Вверху можно выбрать русский, английский, украинский, немецкий, французский, испанский, португальский (Бразилия), японский, корейский или упрощённый китайский.
 
-[Сайт](https://coverushka.github.io/VoxLane/) · [Релизы](https://github.com/CovERUshKA/VoxLane/releases/latest) · [API для разработчиков](SDK/README.ru.md) · [English](README.md)
+[Сайт](https://coverushka.github.io/VoxLane/?lang=ru) · [Релизы](https://github.com/CovERUshKA/VoxLane/releases/latest) · [API для разработчиков](SDK/README.ru.md)
 
 <img src="docs/assets/screens/ru/windows.png" width="72%" alt="Управление микрофоном и звуком Windows"> <img src="docs/assets/screens/ru/android.png" width="23%" alt="Приложение на Android">
 

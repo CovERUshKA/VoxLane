@@ -60,6 +60,13 @@
       node.setAttribute('aria-label', copy[node.dataset.label]);
     });
     document.querySelectorAll('[data-alt]').forEach(node => { node.alt = copy[node.dataset.alt]; });
+    const root = lang === 'en' ? './assets/' : './assets/screens/' + lang + '/';
+    for (const link of preview) {
+      const img = link.querySelector('img');
+      const file = !img ? 'pairing.png' : link.dataset.shot === 'Android' ? 'android.png' : 'windows.png';
+      link.href = root + file;
+      if (img) img.src = link.href;
+    }
     selector.value = choice;
     const label = selector.options[0];
     const nativeName = lang => selector.querySelector('option[value="' + lang + '"]').textContent;

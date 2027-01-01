@@ -1,4 +1,4 @@
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [Deutsch](guide/readme/README.de.md) · [Español](guide/readme/README.es.md) · [Français](guide/readme/README.fr.md) · [Português (BR)](guide/readme/README.pt-BR.md) · [Українська](guide/readme/README.uk.md) · [简体中文](guide/readme/README.zh-CN.md) · [日本語](guide/readme/README.ja.md) · [한국어](guide/readme/README.ko.md)
 
 # VoxLane
 

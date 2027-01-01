@@ -1,0 +1,54 @@
+[English](../../README.md) · [Русский](../../README.ru.md) · [Deutsch](README.de.md) · [Español](README.es.md) · **Français** · [Português (BR)](README.pt-BR.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+# VoxLane
+
+Utilisez votre téléphone Android comme micro sous Windows et écoutez le son du PC dans les écouteurs connectés au téléphone. Les deux flux passent simultanément par votre réseau local. Toutes les fonctions sont gratuites, sans compte ni abonnement.
+
+Les applications Windows et Android et le site web reprennent la langue du système. Vous pouvez aussi choisir le français, l’anglais, le russe, l’ukrainien, l’allemand, l’espagnol, le portugais du Brésil, le japonais, le coréen ou le chinois simplifié.
+
+[Site web](https://coverushka.github.io/VoxLane/?lang=fr) · [Dernière version](https://github.com/CovERUshKA/VoxLane/releases/latest) · [API publique](../../SDK/README.md) · [Guide de compilation](../Build.md)
+
+<img src="../../docs/assets/screens/fr/windows.png" width="72%" alt="Réglages du micro et envoi du son stéréo au téléphone dans VoxLane pour Windows"> <img src="../../docs/assets/screens/fr/android.png" width="23%" alt="Connexion et choix du micro dans VoxLane pour Android">
+
+## Téléchargements
+
+| Appareil | Fichier à choisir |
+| --- | --- |
+| Windows 10 ou 11 x64 | [Programme d’installation pour votre compte](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) ou [EXE portable](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Les deux incluent .NET, le programme d’installation Android et l’effet audio du micro. |
+| Android 8 ou version ultérieure | [Télécharger l’APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
+| Développement | [SharedMic SDK et exemples](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
+
+Les fichiers Windows ne sont pas signés numériquement. Comparez l’empreinte SHA-256 du fichier téléchargé aux [sommes de contrôle de la version](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Pour les mises à jour, conservez le même mode d’installation. Les versions de test produites par l’intégration continue utilisent une clé de signature Android temporaire.
+
+## Première connexion
+
+1. Ouvrez VoxLane sur le PC et connectez le téléphone au même réseau de confiance. Le PC peut être relié par Ethernet. Si le pare-feu Windows vous demande une autorisation, accordez-la pour le réseau privé.
+2. **Choisissez l’entrée du jeu.** Sous **Micro dans le jeu**, choisissez l’entrée **APO** d’un micro équipé de MixDeckMic v2. Pour configurer l’effet, ouvrez **Réglages APO → Choisir le micro et gérer l’APO**. Sélectionnez le même périphérique d’enregistrement dans le jeu. Si VB-CABLE est déjà installé et que vous souhaitez transmettre uniquement le son du téléphone, sélectionnez **CABLE Output** dans VoxLane et dans le jeu.
+3. Connectez les écouteurs au téléphone. Pour conserver le son stéréo, choisissez **Téléphone** dans la rubrique **Micro**. Si vous voulez entendre le PC, activez **Son de Windows** sur Android avant de vous connecter.
+4. Dans l’application Android, touchez **Scanner le code QR**. Scannez le code affiché sur [l’écran de jumelage](../../docs/assets/screens/fr/pairing.png) de votre PC. Touchez **Se connecter** et autorisez l’accès au micro. Utilisez le code actuellement affiché sur votre PC. Les captures d’écran ne contiennent que des exemples.
+5. Sur le PC, sous **Audio Windows**, sélectionnez la sortie utilisée par le jeu et activez l’interrupteur. Tous les sons de cette sortie, y compris les notifications, sont également transmis au téléphone. La sortie d’origine reste active.
+
+Utilisez des écouteurs pour éviter l’effet Larsen entre les haut-parleurs du PC et le micro du téléphone. Pour utiliser le micro d’un casque Bluetooth, il faut Android 12 ou une version ultérieure, un casque compatible avec les appels et l’autorisation d’accéder aux appareils à proximité. La qualité et la latence dépendent du mode audio utilisé par Android.
+
+## Avec MixDeck
+
+VoxLane et [MixDeck 1.3 ou version ultérieure](https://github.com/CovERUshKA/MixDeck/releases/latest) s’installent séparément. Fermez les anciennes versions de MixDeck qui ne gèrent qu’un seul client. Si l’effet v2 est déjà configuré, laissez-le en place. Lancez les deux applications sous le même compte Windows, avec le même niveau de privilèges, de préférence sans droits d’administrateur.
+
+Dans MixDeck, activez **Envoyer au micro** et **Atténuation auto**. Le détecteur analyse la voix du téléphone après les réglages de gain et de **Seuil de bruit** de VoxLane, avant que MixDeck n’applique le réglage **Voix pendant la lecture**. Ajustez **Baisse du volume musical** et **Seuil de détection de la voix** dans MixDeck. Quand le téléphone ne capte aucune voix, l’effet peut encore réagir au micro d’origine. Le volume de la musique que vous écoutez sur le PC se règle séparément.
+
+**Quand vous coupez le micro.** `Ctrl+Alt+M` coupe ou réactive uniquement la voix du téléphone. Les autres sources peuvent rester audibles. Même si vous avez désactivé **Inclure le micro d’origine**, celui-ci redevient audible dès que vous coupez le micro du téléphone ou déconnectez le téléphone. Pour couper toutes les sources, désactivez l’entrée du micro dans le jeu.
+
+## Un effet partagé entre plusieurs applications
+
+Dans une même session Windows, jusqu’à 16 sources locales peuvent envoyer du son au mixeur commun par un canal nommé réservé à l’utilisateur actuel. VoxLane et MixDeck peuvent lancer automatiquement le processus auxiliaire. Il s’arrête peu après la déconnexion de la dernière source. Le SDK permet d’envoyer du son PCM et de consulter l’état et les niveaux. Les applications clientes n’ont pas accès au signal brut du micro.
+
+- [Prise en main, paquet NuGet et C#](../../SDK/README.md)
+- [Exemple Python](../../SDK/samples/python/tone.py) · [Protocole](../../SDK/PROTOCOL.md) · [Licence MIT du SDK](../../SDK/LICENSE)
+
+L’effet nécessite une entrée d’enregistrement compatible et active, avec les effets audio Windows activés. Si le pilote occupe déjà l’emplacement prévu pour l’effet, le traitement peut être impossible. La capture brute et certains modes exclusifs peuvent également le contourner. La configuration préserve les effets tiers existants.
+
+Toute modification de l’APO exige une autorisation d’administrateur distincte et redémarre le service audio Windows. La désinstallation de VoxLane conserve l’effet partagé. Retirez-le dans ses réglages uniquement lorsque plus aucune application n’en a besoin.
+
+## Pour aller plus loin
+
+[Dépannage](../Setup.md) · [Sécurité et confidentialité](../../SECURITY.md) · [Compilation et tests](../Build.md) · [Mentions relatives aux composants](../../THIRD_PARTY_NOTICES.md) · [Historique des versions](../../CHANGELOG.md)
