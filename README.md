@@ -1,8 +1,10 @@
+**English** · [Русский](README.ru.md)
+
 # VoxLane
 
-Use your Android phone as a Windows microphone and listen to your PC through headphones paired to the phone. Both directions work at the same time over your local network. No subscription, account or paid features. The Windows app, Android app and website follow the system language and offer a manual choice of English, Russian, Ukrainian, German, French, Spanish, Brazilian Portuguese, Japanese, Korean or Simplified Chinese.
+Use your Android phone as a Windows microphone and listen to your PC through headphones paired to the phone. Both directions work at the same time over your local network. No subscription, account or paid features. The apps and website follow the system language. Pick another language at the top of each screen.
 
-[Русская инструкция](README.ru.md) · [Website](https://coverushka.github.io/VoxLane/) · [Releases](https://github.com/CovERUshKA/VoxLane/releases/latest) · [Public API](SDK/README.md) · [Build guide](guide/Build.md)
+[Website](https://coverushka.github.io/VoxLane/) · [Releases](https://github.com/CovERUshKA/VoxLane/releases/latest) · [Public API](SDK/README.md) · [Build guide](guide/Build.md)
 
 <img src="docs/assets/windows.png" width="72%" alt="Windows voice controls and stereo return audio"> <img src="docs/assets/android.png" width="23%" alt="Android microphone and pairing controls">
 

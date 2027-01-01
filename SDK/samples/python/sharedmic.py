@@ -12,6 +12,7 @@ import time
 kernel = WinDLL("kernel32", use_last_error=True)
 security = WinDLL("advapi32", use_last_error=True)
 kernel.CreateFileW.restype = HANDLE
+kernel.OpenProcess.restype = HANDLE
 kernel.LocalFree.restype = HANDLE
 GENERAL, VOICE, MIXDECK = 0, 0x40000000, 0x20000000
 
@@ -19,6 +20,16 @@ GENERAL, VOICE, MIXDECK = 0, 0x40000000, 0x20000000
 def _check(ok):
     if not ok:
         raise WinError(get_last_error())
+
+
+def _token_info(token, field):
+    length = DWORD()
+    security.GetTokenInformation(token, field, None, 0, byref(length))
+    if not length.value:
+        raise WinError(get_last_error())
+    info = create_string_buffer(length.value)
+    _check(security.GetTokenInformation(token, field, info, length, byref(length)))
+    return info
 
 
 def _verify_owner(handle, session):
@@ -32,16 +43,31 @@ def _verify_owner(handle, session):
     if rc:
         raise WinError(rc)
     try:
-        # Windows 10+ current process token pseudo-handle, TokenUser.
-        required = DWORD()
-        security.GetTokenInformation(HANDLE(-4), 1, None, 0, byref(required))
-        if not required.value:
+        # A Windows service or elevated process may have a group as its default
+        # object owner. Compare the actual server user and elevation as well.
+        pid = DWORD()
+        _check(kernel.GetNamedPipeServerProcessId(handle, byref(pid)))
+        process = HANDLE(kernel.OpenProcess(0x1000, False, pid))  # QUERY_LIMITED_INFORMATION
+        if not process.value:
             raise WinError(get_last_error())
-        info = create_string_buffer(required.value)
-        _check(security.GetTokenInformation(HANDLE(-4), 1, info, required, byref(required)))
-        current_user = c_void_p.from_buffer(info)
-        if not owner.value or not security.EqualSid(owner, current_user):
-            raise PermissionError("The hub belongs to another Windows account")
+        token = HANDLE()
+        try:
+            _check(security.OpenProcessToken(process, 8, byref(token)))  # TOKEN_QUERY
+            current = HANDLE(-4)  # GetCurrentProcessToken()
+            client_user = c_void_p.from_buffer(_token_info(current, 1))  # TokenUser
+            server_user = c_void_p.from_buffer(_token_info(token, 1))
+            server_owner = c_void_p.from_buffer(_token_info(token, 4))   # TokenOwner
+            if not security.EqualSid(client_user, server_user):
+                raise PermissionError("The hub belongs to another Windows account")
+            if not owner.value or not (security.EqualSid(owner, server_user)
+                                       or security.EqualSid(owner, server_owner)):
+                raise PermissionError("Unexpected pipe owner")
+            if _token_info(token, 20).raw != _token_info(current, 20).raw:
+                raise PermissionError("Run both apps at the same elevation level")
+        finally:
+            if token.value:
+                kernel.CloseHandle(token)
+            kernel.CloseHandle(process)
     finally:
         kernel.LocalFree(descriptor)
 

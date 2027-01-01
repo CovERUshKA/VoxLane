@@ -2,6 +2,7 @@ name: VoxLane · Android and Windows x64
 
 on:
   push:
+    paths-ignore: ['docs/**', 'guide/**', '*.md', '.github/ISSUE_TEMPLATE/**']
   pull_request:
   workflow_dispatch:
 

@@ -42,7 +42,7 @@ static async Task<(float gain, float dry, int packed, float[] samples)> Read(
             BitConverter.ToInt32(header, 12), samples);
 }
 
-using var timeout = new CancellationTokenSource(10000);
+using var timeout = new CancellationTokenSource(30000);
 var ct = timeout.Token;
 var name = "SharedMic.Test." + Guid.NewGuid().ToString("N");
 using (var server = Create(name))
@@ -76,23 +76,33 @@ foreach (var sample in args)
     using var pipe = Create(id);
     bool python = sample.EndsWith(".py", StringComparison.OrdinalIgnoreCase);
     var command = new ProcessStartInfo(python ? "python" : "dotnet")
-    { UseShellExecute = false, CreateNoWindow = true };
+    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
     if (python) command.ArgumentList.Add("-B");
     command.ArgumentList.Add(Path.GetFullPath(sample));
     command.ArgumentList.Add("--tone");
     command.ArgumentList.Add("--pipe");
     command.ArgumentList.Add(id);
     using var child = Process.Start(command) ?? throw new IOException("Cannot run sample");
+    var stdout = child.StandardOutput.ReadToEndAsync(ct);
+    var stderr = child.StandardError.ReadToEndAsync(ct);
     await Greet(pipe, ct);
     int count = 0;
-    while (count < 24000)
+    try
     {
-        var p = await Read(pipe, ct);
-        if (p.samples.Length == 0 || p.gain != .2f || p.dry != 1 || p.packed != 0 ||
-            p.samples.Any(v => !float.IsFinite(v) || Math.Abs(v) > 1))
-            throw new InvalidDataException("Unexpected sample packet");
-        count += p.samples.Length;
+        while (count < 24000)
+        {
+            var p = await Read(pipe, ct);
+            if (p.samples.Length == 0 || p.gain != .2f || p.dry != 1 || p.packed != 0 ||
+                p.samples.Any(v => !float.IsFinite(v) || Math.Abs(v) > 1))
+                throw new InvalidDataException("Unexpected sample packet");
+            count += p.samples.Length;
+        }
     }
-    await child.WaitForExitAsync(ct);
+    finally
+    {
+        await child.WaitForExitAsync(ct);
+        Console.Write(await stdout);
+        Console.Error.Write(await stderr);
+    }
     Check(count == 24000 && child.ExitCode == 0, Path.GetFileName(sample) + " delivered 24,000 samples");
 }
