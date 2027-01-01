@@ -34,8 +34,19 @@ try {
     $registered = Get-ItemPropertyValue -LiteralPath $key -Name InstallLocation
     if ([IO.Path]::TrimEndingDirectorySeparator($registered) -ne $folder) { throw 'Incorrect InstallLocation.' }
     if (!(Test-Path -LiteralPath $link -PathType Leaf)) { throw 'Missing user Start menu shortcut.' }
-    $shell = New-Object -ComObject WScript.Shell
-    if ($shell.CreateShortcut($link).TargetPath -ne $player) { throw 'Incorrect shortcut target.' }
+    # Read the Unicode target through Explorer. WScript.Shell can return an
+    # ANSI rendering of a link on hosts with a different system code page.
+    $shell = New-Object -ComObject Shell.Application
+    $programs = $shell.NameSpace([IO.Path]::GetDirectoryName($link))
+    $entry = $programs.ParseName([IO.Path]::GetFileName($link))
+    $target = $entry.GetLink.Path
+    Write-Host "Start menu target [$target], expected [$player]"
+    if (!$target -or [IO.Path]::GetFullPath($target) -ne [IO.Path]::GetFullPath($player)) {
+        throw 'Incorrect shortcut target.'
+    }
+    if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $expected) {
+        throw 'Shortcut does not resolve to the installed application.'
+    }
 } finally {
     Invoke-InnoTest $uninstall $quiet
 }
