@@ -10,8 +10,16 @@ $PSNativeCommandUseErrorActionPreference = $true
 if (!$Sdk) { throw 'Set ANDROID_HOME or specify -Sdk.' }
 $bin = Join-Path $Sdk "build-tools/$Tools"
 $jar = Join-Path $Sdk "platforms/$Platform/android.jar"
-$zxing = "$PSScriptRoot/deps/zxing.jar"
 $src = "$PSScriptRoot/Android"
+[xml]$pom = Get-Content -LiteralPath "$src/pom.xml" -Raw
+$core = $pom.project.dependencies.dependency
+$version = [string]$core.version
+$digest = [string]$pom.project.properties.'zxing.sha256'
+if ($core.groupId -ne 'com.google.zxing' -or $core.artifactId -ne 'core' -or
+    $version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $digest -notmatch '^[a-f0-9]{64}$') {
+    throw 'Invalid ZXing version or checksum in Android/pom.xml'
+}
+$zxing = "$PSScriptRoot/deps/zxing-$version.jar"
 $tmp = "$PSScriptRoot/android-build/$([Guid]::NewGuid().ToString('N'))"
 $out = "$PSScriptRoot/VoxLane.apk"
 $ext = if ($IsWindows) { '.exe' } else { '' }
@@ -20,9 +28,9 @@ if (!(Test-Path $jar) -and $Platform -eq 'android-36') { $jar = Join-Path $Sdk "
 if (!(Test-Path $jar) -or !(Test-Path "$bin/aapt2$ext")) { throw 'Install Android platform 36 or 36.1 and build tools 36.0.0.' }
 New-Item -ItemType Directory -Force $tmp,"$tmp/gen","$tmp/classes","$tmp/dex","$PSScriptRoot/deps",$KeyFolder | Out-Null
 if (!(Test-Path $zxing)) {
-    Invoke-WebRequest 'https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar' -OutFile $zxing
+    Invoke-WebRequest "https://repo.maven.apache.org/maven2/com/google/zxing/core/$version/core-$version.jar" -OutFile $zxing
 }
-if ((Get-FileHash $zxing).Hash -ne '8D8064C1636FDAEF7189DD9055C7D59950A8940A12F2293956446EC3C109FD82') { throw 'Unexpected ZXing checksum' }
+if ((Get-FileHash $zxing).Hash -ne $digest) { throw 'ZXing checksum mismatch. Verify the Maven Central artifact before updating zxing.sha256 in Android/pom.xml.' }
 & "$bin/aapt2$ext" compile --dir "$src/res" -o "$tmp/resources.zip"
 & "$bin/aapt2$ext" link -I $jar --manifest "$src/AndroidManifest.xml" --java "$tmp/gen" -o "$tmp/unsigned.apk" "$tmp/resources.zip"
 $sources = @(Get-ChildItem "$src/src","$tmp/gen" -Filter '*.java' -Recurse -File | Select-Object -ExpandProperty FullName)

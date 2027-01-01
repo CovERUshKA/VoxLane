@@ -44,12 +44,18 @@ public partial class MainWindow : Window
         double scale = Math.Min(1,Math.Min((area.Height - 8) / Height,(area.Width - 8) / Width));
         if (scale > 0) { Width *= scale; Height *= scale; }
         InitLanguage();
+        InitUpdates();
         Latency.SelectedIndex = 1;
         if (!test) ReadSettings();
         timer.Tick += (_,_) => Tick();
         Loaded += (_,_) => { if (!test) Start(); };
         Closed += (_,_) => Shutdown();
-        PreviewKeyDown += (_,e) => { if (e.Key == Key.Escape) Overlay.Visibility = ApoPanel.Visibility = Visibility.Collapsed; };
+        PreviewKeyDown += (_,e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            if (UpdatesPanel.IsVisible) HideUpdates();
+            else Overlay.Visibility = ApoPanel.Visibility = Visibility.Collapsed;
+        };
     }
 
     private void RefreshRouteLabels()
@@ -124,6 +130,7 @@ public partial class MainWindow : Window
         Resources["UiOther"] = L.T("Другие программы через CABLE Input");
         Resources["UiCable"] = L.T("В режиме APO выберите CABLE Input как выход нужной программы. Весь звук этого кабеля попадёт в микрофон. Не направляйте туда саму игру.");
         Resources["UiLanguage"] = L.T("Язык");
+        RefreshUpdates();
         int previous = Latency.SelectedIndex;
         bool running = ready;
         ready = false;
@@ -166,6 +173,7 @@ public partial class MainWindow : Window
         }
         InitializeDevices();
         timer.Start();
+        if (!test) StartUpdates();
     }
     private IntPtr Message(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)
     {
@@ -417,6 +425,7 @@ public partial class MainWindow : Window
         {
             connected = rate != 0;
             StopSharing(); ShowPairing();
+            RefreshUpdates();
         }
         if (share != null && Environment.TickCount64 > share.Deadline) { StopSharing(); ShowPairing(); }
         if (capture != null && (rx?.ReturnPath != authorized || capture.Error != null))
@@ -488,6 +497,7 @@ public partial class MainWindow : Window
     {
         if (closing) return;
         closing = true;
+        StopUpdates();
         timer.Stop();
         if (hotkey) UnregisterHotKey(new WindowInteropHelper(this).Handle,ShortcutId);
         StopSharing(); StopCapture(); StopApps(); rx?.Dispose(); engine?.Dispose();

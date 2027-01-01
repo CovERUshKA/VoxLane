@@ -41,6 +41,14 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           ./Build-Android.ps1 -Sdk $env:ANDROID_HOME -Platform android-36 -Tools 36.0.0 -KeyFolder "$env:RUNNER_TEMP/ci-signing"
 
+      - name: Test release selection, download limits and integrity checks
+        working-directory: tests/android-updates
+        run: |
+          set -euo pipefail
+          mkdir -p classes
+          javac -encoding UTF-8 -d classes ../../Android/src/io/voxlane/mic/UpdateProtocol.java UpdateTests.java
+          java -cp classes io.voxlane.mic.UpdateTests
+
       - name: Record APK hash
         id: digest
         shell: pwsh
@@ -156,6 +164,7 @@ jobs:
           $project = [xml](Get-Content -LiteralPath VoxLane/VoxLane.csproj -Raw)
           $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
           ./Build-Installer.ps1 -App VoxLane -Version $version -Exe "$PWD/artifacts/download/VoxLane.exe" -OutFile "$PWD/artifacts/download/VoxLane-Setup.msi"
+          dotnet run --project tests/updates/Updates.csproj -c Release -- "$PWD/artifacts/download/VoxLane.exe" "$PWD/artifacts/download/VoxLane-Setup.msi" $version
 
       - name: Pack the SDK with source, samples, XML documentation and NuGet package
         run: |

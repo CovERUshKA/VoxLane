@@ -20,6 +20,12 @@ Os aplicativos para Windows e Android e o site usam o idioma do sistema. Também
 
 Os arquivos para Windows não têm assinatura digital. Compare o SHA-256 do arquivo baixado com as [somas de verificação da versão](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Nas atualizações, use o mesmo método de instalação. As versões de teste geradas pela integração contínua usam uma chave temporária de assinatura do Android.
 
+## Atualizações a partir da versão 1.1
+
+Se você usa a versão 1.0, baixe a 1.1.0 para Windows e Android na [página de versões](https://github.com/CovERUshKA/VoxLane/releases) e instale os dois aplicativos manualmente.
+
+Depois disso, cada aplicativo busca atualizações 15 segundos após abrir e a cada 6 horas enquanto estiver aberto. No PC, clique em **Atualizar**. No Android, toque no número da versão abaixo de **VoxLane**. Nessa tela você pode desativar a busca automática, verificar se há atualizações e iniciar o download. Desconecte o celular do PC antes de instalar e confirme a instalação em cada dispositivo.
+
 ## Primeira conexão
 
 1. Abra o VoxLane no PC e conecte o celular à mesma rede de confiança. O PC pode usar uma conexão por cabo Ethernet. Se o Firewall do Windows pedir permissão, permita o acesso na rede privada.

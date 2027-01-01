@@ -6,7 +6,10 @@
 - Muting the phone leaves other sources alone and restores the original microphone. Use the game's mute switch to silence the whole input.
 - The local hub accepts clients in the same Windows account, session and elevation context. Any program with that access may feed sound or read meters. Use trusted local software. The API does not provide a raw microphone stream. The capture effect and its shared ring are installed at system level.
 - The optional capture effect is shared across applications. Setup and removal require explicit administrator confirmation and interrupt Windows audio. The MSI only installs the desktop app.
-- If reporting a sensitive issue, use a private report to the repository owner when available. Do not publish live connection details, keys, private recordings or personal diagnostics.
+- Both apps check for stable releases on GitHub over HTTPS. GitHub receives ordinary network request details including your IP address. These requests contain no microphone data, device list, QR code or pairing PIN. You can turn off checks in Updates. Download and installation require confirmation. Release checksums depend on the integrity of the GitHub repository. Windows packages are unsigned. Android also checks the signing certificate against the installed app.
+- Use [private vulnerability reporting](https://github.com/CovERUshKA/VoxLane/security/advisories/new) for security issues. Include your app and OS versions. Do not publish live connection details, keys, private recordings or personal diagnostics.
+
+See the [maintenance guide](MAINTENANCE.md) for dependency updates and review rules.
 
 ## Кратко
 

@@ -20,6 +20,12 @@ Windows 版、Android 版和网站默认跟随系统语言。你也可以手动�
 
 Windows 版文件未进行数字签名。请将下载文件的 SHA-256 与[该版本的校验值](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt)进行比对。更新时请沿用原来的安装方式。持续集成（CI）自动构建的 APK 使用临时密钥签名。
 
+## 从 1.1 版开始更新应用
+
+如果你还在使用 1.0 版，请先从[发布页面](https://github.com/CovERUshKA/VoxLane/releases)下载 Windows 和 Android 的 1.1.0 版，在两台设备上分别手动安装。
+
+之后，每个应用都会在启动 15 秒后检查更新，并在保持打开期间每 6 小时检查一次。在电脑上点击**更新**，在 Android 上点按 **VoxLane** 下方的版本号。你可以在这里关闭自动检查、手动检查更新或开始下载。安装前请先断开手机与电脑的连接，再分别在两台设备上确认安装。
+
 ## 首次连接
 
 1. 在电脑上打开 VoxLane，将手机连到同一个可信网络。电脑可以通过网线连接路由器。若 Windows 防火墙询问是否允许访问，请只允许专用网络。

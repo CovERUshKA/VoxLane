@@ -1,0 +1,49 @@
+name: Dependency checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.csproj'
+      - '**/pom.xml'
+      - '.github/workflows/dependencies.yml'
+      - 'Directory.Build.props'
+      - '.github/maintenance/**'
+      - '.github/workflows/patches.yml'
+  schedule:
+    - cron: '17 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare new dependencies against published advisories
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 90
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the dependency update policy offline
+        run: python -B -m unittest discover -s .github/maintenance
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check direct and transitive NuGet packages
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore VoxLane/VoxLane.csproj --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905
+          dotnet list VoxLane/VoxLane.csproj package --vulnerable --include-transitive --no-restore

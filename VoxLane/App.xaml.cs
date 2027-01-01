@@ -5,6 +5,18 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.FirstOrDefault() == UpdateInstaller.Switch)
+        {
+            try { UpdateInstaller.Finish(e.Args); Shutdown(0); }
+            catch
+            {
+                System.Windows.MessageBox.Show(
+                    L.T("Не удалось завершить обновление. Закройте VoxLane и MixDeck и повторите попытку."),
+                    "VoxLane", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                Shutdown(1);
+            }
+            return;
+        }
         if (e.Args.FirstOrDefault() == "--setup-apo")
         {
             Shutdown(e.Args is [_, var action, var raw, var sid] && Guid.TryParseExact(raw,"D",out var device)

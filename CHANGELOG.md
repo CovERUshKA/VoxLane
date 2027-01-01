@@ -1,5 +1,12 @@
 # Releases
 
+## 1.1.0
+
+- Automatic checks for stable releases on Windows and Android, manual refresh, download progress, cancellation and confirmed installation. The automatic check can be disabled independently on each device.
+- Verify release asset size and SHA-256 against GitHub and the release manifest. Check Windows package identity and Android package name, version and signing certificate.
+- Localized update screens and documentation in ten languages.
+- Updated QRCoder and ZXing. Added release validation tests, dependency review and scheduled audits.
+
 ## 1.0.0
 
 - Bidirectional Android microphone and Windows stereo playback on a local network. Pair by QR or enter the PC address and PIN.

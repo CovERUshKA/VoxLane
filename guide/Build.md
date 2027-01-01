@@ -25,7 +25,7 @@ sdkmanager "platforms;android-36" "build-tools;36.0.0"
 ./Build-Android.ps1
 ```
 
-If platform 36.1 is installed, you can select it explicitly with `-Platform android-36.1`. The script downloads ZXing Core 3.5.3 into `deps`, verifies its SHA-256, compiles Java and Android resources, aligns the APK, signs it and verifies its signature. The output is `VoxLane.apk` at the repository root. The minimum Android API level is 26.
+If platform 36.1 is installed, you can select it explicitly with `-Platform android-36.1`. The script downloads the ZXing Core version from [Android/pom.xml](../Android/pom.xml) into `deps`, verifies its SHA-256, compiles Java and Android resources, aligns the APK, signs it and verifies its signature. The output is `VoxLane.apk` at the repository root. The minimum Android API level is 26.
 
 **Protect your signing files.** The first build generates `voxlane.p12` and `key.pass` in the ignored `private` directory. To use a persistent directory outside the checkout, pass `-KeyFolder`. Retain the matching pair for updates to your own builds. Keep both out of version control and build artifacts. A build signed with a different key cannot update the existing installation in place. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 

@@ -18,6 +18,12 @@ Use your Android phone as a Windows microphone and listen to your PC through hea
 
 Windows downloads are unsigned. Compare a file's SHA-256 with [the release checksums](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Use the same distribution method when updating an installed app. CI builds use a temporary Android signing key.
 
+## In-app updates
+
+On 1.0, install the current release once on each device using the links above. From 1.1 onwards, the apps check GitHub for stable releases about 15 seconds after opening and every six hours while open. To check now or disable automatic checks, open [Updates on Windows](guide/images/updates.png) or tap the [version under VoxLane on Android](guide/images/android-updates.png).
+
+Choose **Download**, disconnect the audio session, then confirm installation on each device. Close MixDeck if it is using the shared helper. Windows selects MSI or portable EXE automatically. Android may ask you to allow installation from VoxLane. You can revoke this permission afterwards. The microphone effect stays in place.
+
 ## First connection
 
 1. Open VoxLane on the PC and connect the phone to the same trusted network. Ethernet on the PC is fine. If Windows prompts for firewall access, use your private network.

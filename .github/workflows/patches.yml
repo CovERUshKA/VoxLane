@@ -1,0 +1,52 @@
+name: Review Dependabot patches
+
+on:
+  schedule:
+    - cron: '37 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-patches
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (github.repository == 'CovERUshKA/VoxLane' || github.repository == 'CovERUshKA/MixDeck')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/maintenance
+      - run: python3 -I .github/maintenance/patches.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  merge:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && (github.repository == 'CovERUshKA/VoxLane' || github.repository == 'CovERUshKA/MixDeck')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/maintenance
+      - run: python3 -I .github/maintenance/patches.py
+        env:
+          GH_TOKEN: ${{ github.token }}

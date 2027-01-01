@@ -20,6 +20,12 @@ Les applications Windows et Android et le site web reprennent la langue du syst�
 
 Les fichiers Windows ne sont pas signés numériquement. Comparez l’empreinte SHA-256 du fichier téléchargé aux [sommes de contrôle de la version](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Pour les mises à jour, conservez le même mode d’installation. Les versions de test produites par l’intégration continue utilisent une clé de signature Android temporaire.
 
+## Mises à jour à partir de la version 1.1
+
+Si vous utilisez la version 1.0, téléchargez la 1.1.0 pour Windows et Android sur la [page des versions](https://github.com/CovERUshKA/VoxLane/releases) et installez les deux applications manuellement.
+
+Chaque application recherche ensuite les mises à jour 15 secondes après le lancement, puis toutes les 6 heures tant qu’elle reste ouverte. Sur le PC, cliquez sur **Mises à jour**. Sur Android, touchez le numéro de version sous **VoxLane**. Vous pouvez y désactiver la recherche automatique, lancer une vérification et démarrer le téléchargement. Déconnectez le téléphone du PC avant l’installation, puis confirmez celle-ci sur chaque appareil.
+
 ## Première connexion
 
 1. Ouvrez VoxLane sur le PC et connectez le téléphone au même réseau de confiance. Le PC peut être relié par Ethernet. Si le pare-feu Windows vous demande une autorisation, accordez-la pour le réseau privé.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/CovERUshKA/VoxLane/security/advisories/new
+    about: Please keep sensitive details, logs and reproduction steps out of public issues.

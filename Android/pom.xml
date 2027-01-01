@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.voxlane</groupId>
+  <artifactId>android-dependencies</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <!-- Build-Android.ps1 reads this manifest directly. Review the checksum on updates. -->
+  <properties>
+    <zxing.sha256>79f35eddfe9d72b3a0c84324a712d6fd4c14263e34cff15cb2ab1f3fad6e5392</zxing.sha256>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>3.6.0</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -20,7 +20,7 @@
     <DebugSymbols>false</DebugSymbols>
     <PathMap>$(MSBuildProjectDirectory)=/_/src/SharedMic</PathMap>
     <Deterministic>true</Deterministic>
-    <NuGetAudit>false</NuGetAudit>
+
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../README.md;../../README.ru.md;../../LICENSE;../../PROTOCOL.md" Pack="true" PackagePath="" />

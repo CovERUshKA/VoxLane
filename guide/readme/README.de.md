@@ -20,6 +20,12 @@ Die Windows-App, die Android-App und die Website übernehmen die Systemsprache. 
 
 Die Windows-Dateien sind nicht digital signiert. Vergleichen Sie den SHA-256-Wert der heruntergeladenen Datei mit den [Prüfsummen der Veröffentlichung](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Bleiben Sie bei Updates beim bisherigen Installationsweg. Für Android-Testversionen aus der automatischen Build-Pipeline wird jeweils ein temporärer Signaturschlüssel verwendet.
 
+## Updates ab Version 1.1
+
+Wenn Sie noch 1.0 nutzen, laden Sie Version 1.1.0 für Windows und Android von der [Release-Seite](https://github.com/CovERUshKA/VoxLane/releases) herunter und installieren Sie beide Apps von Hand.
+
+Danach sucht jede App 15 Sekunden nach dem Start und anschließend alle 6 Stunden nach Updates, solange sie geöffnet ist. Klicken Sie am PC auf **Updates** oder tippen Sie auf Android auf die Versionsnummer unter **VoxLane**. Dort können Sie die automatische Suche ausschalten, selbst nach Updates suchen und den Download starten. Trennen Sie vor der Installation die Verbindung zum Smartphone und bestätigen Sie die Installation auf jedem Gerät.
+
 ## Erste Verbindung
 
 1. Starten Sie VoxLane auf dem PC. Verbinden Sie das Smartphone mit demselben vertrauenswürdigen Netzwerk. Der PC kann per Ethernet angeschlossen sein. Falls die Windows-Firewall nachfragt, erlauben Sie den Zugriff im privaten Netzwerk.

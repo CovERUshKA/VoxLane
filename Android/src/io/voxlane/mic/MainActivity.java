@@ -42,6 +42,7 @@ public final class MainActivity extends Screen {
     private EditText ip, pin;
     private Switch noise, listen, startMuted;
     private Meter meter, pcMeter;
+    private UpdateUi updates;
     private int rate;
     private Pairing pair, pending;
     private boolean resumed, awaitingPermission, bluetooth, hadAudio;
@@ -72,7 +73,8 @@ public final class MainActivity extends Screen {
         mark.setBackground(panel(BLUE, 13, 0));
         mark.setImageDrawable(new Glyph(Glyph.LOGO, ON_BLUE, dp(25)));
         mark.setScaleType(ImageView.ScaleType.CENTER);
-        TextView name = put(header, label("VoxLane", 23, INK, true), 0, dp(40), 9);
+        LinearLayout brand = put(header, box(false), 0, AUTO, 9);
+        TextView name = put(brand, label("VoxLane", 23, INK, true), FULL, dp(28), 0);
         name.setGravity(Gravity.CENTER_VERTICAL);
         name.setMaxLines(1);
         name.setAutoSizeTextTypeUniformWithConfiguration(13, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -92,10 +94,12 @@ public final class MainActivity extends Screen {
             hideKeyboard();
             I18n.choose(this);
         });
+        updates = new UpdateUi(this, prefs, brand, content, state);
         idle = put(content, box(false), FULL, AUTO, 17);
         live = put(content, box(false), FULL, AUTO, 17);
         buildIdle();
         buildLive();
+        updates.addSettingsRow(content);
         if (previous != null && previous.manual) {
             expandManual();
             ip.setText(previous.address);
@@ -272,7 +276,7 @@ public final class MainActivity extends Screen {
                 : getString(R.string.audio_off));
     }
 
-    private Switch option(LinearLayout parent, String title, String key, boolean initial, int gap) {
+    Switch option(LinearLayout parent, String title, String key, boolean initial, int gap) {
         Switch toggle = new Switch(this);
         toggle.setText(title);
         toggle.setTextColor(INK);
@@ -411,7 +415,7 @@ public final class MainActivity extends Screen {
         error.setVisibility(View.GONE);
     }
 
-    private void hideKeyboard() {
+    void hideKeyboard() {
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(scroll.getWindowToken(), 0);
         ip.clearFocus();
@@ -428,6 +432,7 @@ public final class MainActivity extends Screen {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (updates.onActivityResult(request, result)) return;
         if (request != SCAN) return;
         if (data == null) { expandManual(); return; }
         if (result != RESULT_OK) {
@@ -508,7 +513,18 @@ public final class MainActivity extends Screen {
         super.onResume();
         resumed = true;
         continueStart();
+        updates.resume();
         tick.run();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        updates.save(state);
+    }
+
+    @Override protected void onDestroy() {
+        updates.destroy();
+        super.onDestroy();
     }
 
     @Override protected void onPause() {
@@ -518,6 +534,7 @@ public final class MainActivity extends Screen {
     }
 
     private void update() {
+        if (resumed) updates.tick();
         int mode = !MicService.running ? 0 : !MicService.connected ? 1 : MicService.muted ? 2 : 3;
         boolean changed = mode != lastState;
         if (changed) {

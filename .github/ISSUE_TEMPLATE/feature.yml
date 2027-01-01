@@ -1,0 +1,23 @@
+name: Suggest a feature
+description: Tell us what you want to do and how VoxLane could make it easier.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do?
+      description: Describe how you use VoxLane and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How would it work?
+      description: Give a short example of what you would do and what should happen.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+      description: If you have a workaround, tell us where it falls short.
