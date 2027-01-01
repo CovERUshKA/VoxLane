@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <PackageId>SharedMic</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>CovERUshKA</Authors>
+    <Title>SharedMic SDK</Title>
+    <Description>Send 48 kHz mono PCM to an existing local MixDeck or VoxLane shared microphone hub on Windows. Includes level controls, speech-based ducking and status meters.</Description>
+    <PackageTags>audio;windows;microphone;MixDeck;VoxLane;PCM</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/CovERUshKA/VoxLane/tree/main/SDK</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/CovERUshKA/VoxLane</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src/SharedMic</PathMap>
+    <Deterministic>true</Deterministic>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md;../../README.ru.md;../../LICENSE;../../PROTOCOL.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

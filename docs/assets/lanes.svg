@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570" fill="none">
+  <defs>
+    <linearGradient id="signal" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#4744ed" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#4744ed"/>
+      <stop offset=".65" stop-color="#7676ee"/>
+      <stop offset=".88" stop-color="#ff8a30"/>
+      <stop offset="1" stop-color="#ff8a30" stop-opacity="0"/>
+    </linearGradient>
+    <path id="curve" d="M0 264C144 260 155 79 252 245S423 599 625 303 779 173 855 305 970 280 1000 258"/>
+    <g id="band">
+      <use href="#curve"/>
+      <use href="#curve" transform="translate(0 13) scale(1 .96)"/>
+      <use href="#curve" transform="translate(0 26) scale(1 .92)"/>
+      <use href="#curve" transform="translate(0 39) scale(1 .88)"/>
+      <use href="#curve" transform="translate(0 52) scale(1 .84)"/>
+    </g>
+  </defs>
+  <g stroke="url(#signal)" stroke-width="1.25">
+    <use href="#band"/>
+    <use href="#band" transform="translate(0 65) scale(1 .8)" opacity=".8"/>
+    <use href="#band" transform="translate(0 122) scale(1 .63)" opacity=".6"/>
+    <use href="#band" transform="translate(0 183) scale(1 .46)" opacity=".35"/>
+    <use href="#band" transform="translate(0 239) scale(1 .31)" opacity=".2"/>
+  </g>
+</svg>

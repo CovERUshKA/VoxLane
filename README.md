@@ -1,0 +1,48 @@
+# VoxLane
+
+Use your Android phone as a Windows microphone and listen to your PC through headphones paired to the phone. Both directions work at the same time over your local network. No subscription, account or paid features. The Windows app, Android app and website follow the system language and offer a manual choice of English, Russian, Ukrainian, German, French, Spanish, Brazilian Portuguese, Japanese, Korean or Simplified Chinese.
+
+[Русская инструкция](README.ru.md) · [Website](https://coverushka.github.io/VoxLane/) · [Releases](https://github.com/CovERUshKA/VoxLane/releases/latest) · [Public API](SDK/README.md) · [Build guide](guide/Build.md)
+
+<img src="docs/assets/windows.png" width="72%" alt="Windows voice controls and stereo return audio"> <img src="docs/assets/android.png" width="23%" alt="Android microphone and pairing controls">
+
+## Downloads
+
+| Device | Choose one download |
+| --- | --- |
+| Windows 10/11 x64 | [Per-user installer](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane-Setup.msi) or [portable EXE](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.exe). Both include .NET, the Android installer and the microphone effect. |
+| Android 8 or later | [APK](https://github.com/CovERUshKA/VoxLane/releases/latest/download/VoxLane.apk) |
+| Developers | [SharedMic SDK and samples](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SharedMic-SDK.zip) |
+
+Windows downloads are unsigned. Compare a file's SHA-256 with [the release checksums](https://github.com/CovERUshKA/VoxLane/releases/latest/download/SHA256SUMS.txt). Use the same distribution method when updating an installed app. CI builds use a temporary Android signing key.
+
+## First connection
+
+1. Open VoxLane on the PC and connect the phone to the same trusted network. Ethernet on the PC is fine. If Windows prompts for firewall access, use your private network.
+2. **Choose a game input.** Under **Game microphone**, choose the **APO** entry for an existing input with MixDeckMic v2. To set up the effect, use **APO settings → Select microphone and manage APO**. Choose the same recording device in your game. With VB-CABLE already installed, you can instead select **CABLE Output** in both places for phone audio alone.
+3. Pair your earbuds to Android. For stereo, select **Phone** as the microphone. Turn on **Windows audio** on Android before connecting if you want PC sound.
+4. Tap **Scan QR code** inside the Android app. Scan the [pairing screen](docs/assets/pairing.png), tap **Connect** and grant microphone access. Scan your own PC's live code. The screenshots use demo values.
+5. On the PC, select the output playing the game under **Windows audio** and enable its switch. This copies everything playing on that output, including notifications. It does not silence the original device.
+
+The PC speaker and phone microphone can cause feedback. Use headphones. Bluetooth headset microphone mode requires Android 12+, a compatible device and nearby-device permission. Quality and latency depend on the Android audio route.
+
+## With MixDeck
+
+VoxLane and [MixDeck 1.3+](https://github.com/CovERUshKA/MixDeck/releases/latest) install independently. Close any old single-client MixDeck before sharing. Leave an existing v2 effect attached. Run both apps as the same Windows user with the same elevation, preferably without administrator privileges.
+
+In MixDeck enable sending audio to the microphone and **Auto ducking**. The speech detector follows the phone after gain and gate processing, before MixDeck's voice fader. Set reduction and threshold in MixDeck. When the phone is quiet, the effect can still respond to the original input. Local music playback has its own level.
+
+**Mute behavior matters.** Ctrl+Alt+M toggles the phone contribution. Other sources can still be heard. Even if you excluded the original input in VoxLane, it returns when the phone is muted or disconnects. Use the game's mute control for full privacy.
+
+## One effect, several apps
+
+The compatible capture effect is shared by one Windows session. Up to 16 local sources send audio through a current-user named pipe. Either app can start the helper automatically. It exits after the last source disconnects. The SDK publishes PCM and reads status and levels. It does not supply raw microphone audio to clients.
+
+- [Quickstart, NuGet package and C#](SDK/README.md)
+- [Python example](SDK/samples/python/tone.py) · [Wire protocol](SDK/PROTOCOL.md) · [MIT license for the SDK](SDK/LICENSE)
+
+The effect needs a compatible active capture endpoint with system effects enabled. Drivers with an occupied effect slot, raw capture and some exclusive paths can prevent processing. Setup avoids replacing a third-party effect. Changing the APO requires separate administrator confirmation and restarts Windows Audio. Removing the application leaves the shared effect in place. Remove it through its settings only when no app needs it.
+
+## More information
+
+See [troubleshooting](guide/Setup.md), [security and privacy](SECURITY.md), [build and test](guide/Build.md), [component notices](THIRD_PARTY_NOTICES.md) and [release history](CHANGELOG.md).

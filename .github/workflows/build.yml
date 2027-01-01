@@ -1,0 +1,198 @@
+name: VoxLane · Android and Windows x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      apk-sha256: ${{ steps.digest.outputs.sha256 }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select JDK 17 and install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build and verify APK with a disposable signing key
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./Build-Android.ps1 -Sdk $env:ANDROID_HOME -Platform android-36 -Tools 36.0.0 -KeyFolder "$env:RUNNER_TEMP/ci-signing"
+
+      - name: Record APK hash
+        id: digest
+        shell: pwsh
+        run: |
+          $digest = (Get-FileHash -LiteralPath VoxLane.apk -Algorithm SHA256).Hash
+          "sha256=$digest" >> $env:GITHUB_OUTPUT
+
+      - name: Pass only the test APK to Windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: VoxLane-ci-apk
+          path: VoxLane.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  windows:
+    needs: android
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Select .NET 10 and JDK 17
+        run: |
+          if (!(Test-Path global.json)) {
+            '{"sdk":{"version":"10.0.100","rollForward":"latestFeature","allowPrerelease":false}}' |
+              Set-Content -LiteralPath global.json -Encoding ascii
+          }
+          if ((dotnet --version) -notmatch '^10\.') { throw 'Expected .NET SDK 10.' }
+          "JAVA_HOME=$env:JAVA_HOME_17_X64" >> $env:GITHUB_ENV
+          "$env:JAVA_HOME_17_X64\bin" >> $env:GITHUB_PATH
+          python --version
+
+      - name: Retrieve the APK from this workflow
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: VoxLane-ci-apk
+          path: .
+
+      - name: Verify the Android payload before embedding
+        env:
+          EXPECTED_APK_SHA256: ${{ needs.android.outputs.apk-sha256 }}
+        run: |
+          if ((Get-FileHash -LiteralPath VoxLane.apk -Algorithm SHA256).Hash -ne $env:EXPECTED_APK_SHA256) {
+            throw 'APK hash differs from the Android job.'
+          }
+
+      - name: Build and test the native mixer without registering the effect
+        shell: cmd
+        run: |
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          set "VSROOT="
+          for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -no_logo -arch=x64 -host_arch=x64 -winsdk=10.0.26100.0 || exit /b 1
+          if not exist "%WindowsSdkDir%Include\%WindowsSDKVersion%um\BaseAudioProcessingObject.h" exit /b 1
+          if not exist "%WindowsSdkDir%Include\%WindowsSDKVersion%um\audioengineextensionapo.h" exit /b 1
+          call native\build.cmd || exit /b 1
+
+      - name: Verify translations and formatting placeholders
+        run: ./tests/Languages.ps1
+
+      - name: Test Java and .NET voice and stereo transport on loopback
+        working-directory: tests/service-test
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force classes | Out-Null
+          javac -encoding UTF-8 -d classes ../../Android/src/io/voxlane/mic/VoxTransport.java InteropClient.java
+          dotnet run -c Release
+
+      - name: Test simultaneous sources and the processed voice chain
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet run --project tests/hubchecks -c Release
+          dotnet run --project tests/chaincheck -c Release
+
+      - name: Test the SharedMic client and both samples on isolated pipes
+        working-directory: SDK
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet build samples/Tone -c Release
+          dotnet run --project tests/Smoke -c Release -- samples/Tone/bin/Release/net10.0-windows/Tone.dll samples/python/tone.py
+
+      - name: Publish both Windows variants
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./Build-Windows.ps1 -SkipNative
+          ./Build-Windows.ps1 -SkipNative -FrameworkDependent
+          foreach ($variant in 'standalone','framework') {
+            $files = @(Get-ChildItem -LiteralPath "artifacts/$variant" -File -Recurse)
+            if ($files.Count -ne 1 -or $files[0].Name -ne 'VoxLane.exe' -or $files[0].Length -eq 0) {
+              throw "Expected one VoxLane.exe in artifacts/$variant."
+            }
+          }
+
+      - name: Package the standalone app and verify its embedded installer payload
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Path artifacts/download | Out-Null
+          Copy-Item -LiteralPath 'artifacts/standalone/VoxLane.exe','VoxLane.apk' -Destination artifacts/download
+          $project = [xml](Get-Content -LiteralPath VoxLane/VoxLane.csproj -Raw)
+          $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+          ./Build-Installer.ps1 -App VoxLane -Version $version -Exe "$PWD/artifacts/download/VoxLane.exe" -OutFile "$PWD/artifacts/download/VoxLane-Setup.msi"
+
+      - name: Pack the SDK with source, samples, XML documentation and NuGet package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git archive --format=zip --output=artifacts/sdk-source.zip HEAD:SDK
+          Expand-Archive -LiteralPath artifacts/sdk-source.zip -DestinationPath artifacts/sdk
+          dotnet pack SDK/src/SharedMic -c Release -o artifacts/sdk/dist
+          $lib = 'SDK/src/SharedMic/bin/Release/net10.0-windows'
+          Copy-Item -LiteralPath "$lib/SharedMic.dll","$lib/SharedMic.xml" -Destination artifacts/sdk/dist
+          $packages = @(Get-ChildItem -LiteralPath artifacts/sdk/dist -Filter '*.nupkg' -File)
+          if ($packages.Count -ne 1) { throw 'Expected one SharedMic NuGet package.' }
+          Copy-Item -LiteralPath $packages[0].FullName -Destination artifacts/download
+          [IO.Compression.ZipFile]::CreateFromDirectory("$PWD/artifacts/sdk","$PWD/artifacts/download/SharedMic-SDK.zip")
+
+      - name: Collect notices and checksum the test build
+        run: |
+          $folder = 'artifacts/download'
+          $notices = "$folder/THIRD-PARTY-NOTICES.txt"
+          if (Test-Path -LiteralPath THIRD-PARTY-NOTICES.txt) {
+            Copy-Item -LiteralPath THIRD-PARTY-NOTICES.txt -Destination $notices
+          } else {
+            Get-ChildItem -LiteralPath licenses -Filter '*.txt' -File | Sort-Object Name | ForEach-Object {
+              "----- $($_.Name) -----"
+              Get-Content -LiteralPath $_.FullName -Raw
+            } | Set-Content -LiteralPath $notices -Encoding utf8
+          }
+          $items = @(Get-ChildItem -LiteralPath $folder -File | Sort-Object Name)
+          if ($items.Count -ne 6 -or ($items | Where-Object Length -eq 0)) { throw 'Incomplete artifact set.' }
+          $items | ForEach-Object {
+            $sha = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+            '{0}  {1}' -f $sha.ToLowerInvariant(), $_.Name
+          } | Set-Content -LiteralPath "$folder/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Upload CI files with a test-signed Android build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: VoxLane-CI-test-build
+          path: artifacts/download/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

@@ -1,0 +1,216 @@
+<Window x:Class="VoxLane.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:VoxLane"
+ Title="VoxLane" Width="942" Height="690" WindowStartupLocation="CenterScreen" WindowStyle="None"
+ ResizeMode="CanMinimize" Background="#EFF1FD" Foreground="#181934" FontFamily="Segoe UI" FontSize="15"
+ UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Icon="VoxLane.ico">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources><ResourceDictionary Source="Styles.xaml"/></Window.Resources>
+ <Viewbox Stretch="Uniform">
+  <Grid Width="942" Height="690" x:Name="Page" Background="#EFF1FD">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="80"/>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="54"/>
+   </Grid.RowDefinitions>
+   <Grid Margin="24,0,14,0" Background="Transparent" MouseLeftButtonDown="HeaderDown">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+     <Border CornerRadius="13" Background="{StaticResource Mint}" Width="40" Height="40">
+      <Canvas Width="24" Height="26">
+       <Rectangle Canvas.Left="7" Canvas.Top="0" Width="10" Height="16" RadiusX="5" RadiusY="5" Fill="White"/>
+       <Path Stroke="White" Data="M3,11 V11.5 A9,9 0 0 0 21,11.5 V11 M12,21 V25 M8,25 H16" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Canvas>     </Border>
+     <TextBlock Text="VoxLane" FontSize="25" FontWeight="SemiBold" Margin="12,0,0,3"/>
+     <Border Margin="18,2,0,0" CornerRadius="15" Background="#FFFFFF" Height="30" Padding="12,0">
+      <StackPanel Orientation="Horizontal">
+       <Ellipse x:Name="Led" Width="7" Height="7" Fill="{StaticResource Lilac}"/>
+       <TextBlock x:Name="Status" Margin="8,0,0,1" Text="{DynamicResource UiAwaiting}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Lilac}"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <ComboBox x:Name="LanguageChoice" Width="140" Height="33" Margin="0,0,14,0" ToolTip="{DynamicResource UiLanguage}" SelectionChanged="ChangeLanguage" />
+     <Button Content="{DynamicResource UiHowTo}" Style="{StaticResource Plain}" Click="Help" Margin="0,0,16,0"/>
+     <Border Width="1" Height="20" Background="#D3D7EB" Margin="0,0,12,0"/>
+     <Button Content="&#xE921;" Style="{StaticResource Symbol}" ToolTip="{DynamicResource UiMinimize}" Click="MinimizeWindow"/>
+     <Button Content="&#xE8BB;" Style="{StaticResource Symbol}" ToolTip="{DynamicResource UiClose}" Click="CloseWindow"/>
+    </StackPanel>
+   </Grid>
+   <Grid Grid.Row="1" Margin="24,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="2" Style="{StaticResource Card}">
+     <Grid>
+      <Grid.RowDefinitions>
+       <RowDefinition Height="32"/><RowDefinition Height="61"/><RowDefinition Height="232"/>
+       <RowDefinition Height="42"/><RowDefinition Height="62"/><RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <TextBlock x:Name="PairHead" Text="{DynamicResource UiPair}" Style="{StaticResource Title}"/>
+      <Button x:Name="RefreshCode" Content="&#xE72C;" HorizontalAlignment="Right" Style="{StaticResource Symbol}" Click="NewCode" ToolTip="{DynamicResource UiReset}"/>
+      <TextBlock Grid.Row="1" x:Name="PairText" Style="{StaticResource Hint}" Text="{DynamicResource UiScan}" TextWrapping="Wrap" LineHeight="19"/>
+      <Border Grid.Row="2" x:Name="QrFrame" Width="224" Height="224" Background="White" BorderThickness="1" BorderBrush="#E2E4F6" CornerRadius="18">
+       <Image x:Name="Qr" Width="218" Height="218" RenderOptions.BitmapScalingMode="HighQuality"/>
+      </Border>
+      <StackPanel Grid.Row="2" VerticalAlignment="Center" x:Name="Paired" Visibility="Collapsed">
+       <Border Width="98" Height="98" CornerRadius="49" Background="#ECECFF" Margin="0,0,0,13">
+        <TextBlock x:Name="PairIcon" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{StaticResource Mint}" HorizontalAlignment="Center" Text="&#xE8EA;"/>
+       </Border>
+       <TextBlock x:Name="PeerName" HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold" Text="{DynamicResource UiConnectedPeer}"/>
+       <TextBlock x:Name="PeerIp" HorizontalAlignment="Center" Style="{StaticResource Hint}" Text="Android" Margin="0,5,0,0"/>
+      </StackPanel>
+      <Grid Grid.Row="3">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="158"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <TextBlock Text="{DynamicResource UiIP}" Style="{StaticResource Hint}" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+       <TextBlock Text="{DynamicResource UiPin}" Grid.Column="1" Style="{StaticResource Hint}" Margin="8,0,0,3" VerticalAlignment="Bottom"/>
+      </Grid>
+      <Grid Grid.Row="4">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="151"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <ComboBox x:Name="Networks" SelectionChanged="NetworkChanged" Height="42" FontWeight="SemiBold" FontSize="15"/>
+       <Border Background="#EDECFF" CornerRadius="10" Height="42" Grid.Column="1" Margin="12,0,0,0">
+        <TextBlock x:Name="Code" Text="··· ···" Foreground="{StaticResource Lilac}" FontFamily="Consolas" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+       </Border>
+      </Grid>
+      <Button Grid.Row="5" x:Name="Transfer" Click="TransferClick" Height="45" VerticalAlignment="Bottom" Background="{StaticResource Mint}" Foreground="#FFFFFF">
+       <StackPanel Orientation="Horizontal">
+        <TextBlock FontFamily="Segoe MDL2 Assets" x:Name="TransferIcon" Text="&#xE896;" Margin="0,1,9,0" FontSize="16"/>
+        <TextBlock x:Name="TransferText" Text="{DynamicResource UiApk}"/>
+       </StackPanel>
+      </Button>
+     </Grid>
+    </Border>
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="379"/><RowDefinition Height="16"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Border Style="{StaticResource Card}" Padding="22,16,22,18">
+      <Grid>
+       <Grid.RowDefinitions>
+        <RowDefinition Height="160"/><RowDefinition Height="9"/><RowDefinition Height="44"/><RowDefinition Height="44"/>
+        <RowDefinition Height="9"/><RowDefinition Height="*"/>
+       </Grid.RowDefinitions>
+       <Border CornerRadius="16" Margin="-7,-1,-7,0">
+        <Border.Background>
+         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#DEE1FF"/><GradientStop Color="#F3F4FF" Offset=".72"/><GradientStop Color="#F3F1FF" Offset="1"/>
+         </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="169"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Grid>
+          <Ellipse Width="133" Height="133" Fill="#78FFFFFF"/>
+          <Ellipse x:Name="VoiceHalo" Width="133" Height="133" Stroke="#7167FF" StrokeThickness="3" Opacity="0"/>
+          <Path StrokeThickness="3" Stroke="#FF923D" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="26,29,0,0" Data="M0,7 L10,13 M11,0 L16,8"/>
+          <Ellipse Width="81" Height="10" Fill="#39443CCE" VerticalAlignment="Bottom" Margin="0,0,0,7"><Ellipse.Effect><BlurEffect Radius="6"/></Ellipse.Effect></Ellipse>
+          <Image Source="studio-mic.png" Width="156" Height="156" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{DynamicResource UiMicDescription}"/>
+         </Grid>
+         <Grid Grid.Column="1" Margin="0,16,21,15">
+          <Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="26"/><RowDefinition Height="22"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <TextBlock Text="{DynamicResource UiMicrophone}" FontSize="26" FontWeight="SemiBold"/>
+          <TextBlock Grid.Row="1" x:Name="MicState" Text="{DynamicResource UiToPc}" FontSize="14" Foreground="{StaticResource Sub}"/>
+          <TextBlock Grid.Row="1" x:Name="MicLevel" HorizontalAlignment="Right" FontFamily="Consolas" Foreground="{StaticResource Mint}" Text="{DynamicResource UiSilence}"/>
+          <local:LevelMeter x:Name="VoiceMeter" Grid.Row="2" Height="13" VerticalAlignment="Top" Margin="0,2,0,0"/>
+          <Button Grid.Row="3" x:Name="Mute" Click="ToggleMute" Height="40" Background="White">
+           <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="MuteIcon" Text="&#xE74F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource Red}" Margin="0,1,10,0"/>
+            <TextBlock x:Name="MuteText" Text="{DynamicResource UiMute}"/>
+            <TextBlock x:Name="Shortcut" FontSize="12" Text="Ctrl + Alt + M" Foreground="{StaticResource Sub}" Margin="12,1,0,0"/>
+           </StackPanel>
+          </Button>
+         </Grid>
+        </Grid>
+       </Border>       <Grid Grid.Row="2">
+        <TextBlock Text="{DynamicResource UiGain}"/>
+        <Slider x:Name="Volume" Minimum="-24" Maximum="24" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True"
+         Margin="112,0,80,0" Height="26" ValueChanged="SettingsChanged" VerticalAlignment="Center" ToolTip="{DynamicResource UiGainTip}"/>
+        <Button x:Name="GainValue" Content="{DynamicResource UiZero}" Click="ResetGain" Style="{StaticResource Plain}" Foreground="{StaticResource Mint}" HorizontalAlignment="Right" ToolTip="{DynamicResource UiResetGain}"/>
+       </Grid>
+       <Grid Grid.Row="3">
+        <TextBlock Text="{DynamicResource UiGate}" ToolTip="{DynamicResource UiGateInfo}"/>
+        <CheckBox x:Name="Gate" HorizontalAlignment="Left" Margin="153,0,0,0" Click="EffectClick" ToolTip="{DynamicResource UiGateTip}"/>
+        <TextBlock Text="{DynamicResource UiBuffer}" HorizontalAlignment="Right" Margin="0,0,121,0"/>
+        <ComboBox x:Name="Latency" HorizontalAlignment="Right" Width="107" SelectionChanged="BufferChanged" ToolTip="{DynamicResource UiBufferTip}"/>
+       </Grid>
+       <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="#DCE0F0" Margin="0,5,0,0" Padding="0,3,0,0">
+        <StackPanel>
+         <Grid>
+          <TextBlock Text="{DynamicResource UiGame}" FontWeight="SemiBold"/>
+          <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+           <Button Style="{StaticResource Plain}" Click="ApoHelp" Height="24" Content="{DynamicResource UiSetup}" FontSize="13" Foreground="{StaticResource Lilac}"/>
+           <Button Style="{StaticResource Plain}" Click="OpenSound" Height="24" Content="{DynamicResource UiSoundLink}" Margin="12,0,0,0" FontSize="13" Foreground="{StaticResource Lilac}"/>
+          </StackPanel>
+         </Grid>
+         <ComboBox x:Name="Routes" Margin="0,3,0,0" Height="35" FontWeight="SemiBold" SelectionChanged="RouteChanged" ToolTip="{DynamicResource UiGameTip}"/>
+        </StackPanel>
+       </Border>
+      </Grid>
+     </Border>
+     <Border Grid.Row="2" Style="{StaticResource Card}">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="21"/><RowDefinition Height="46"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+       <StackPanel Orientation="Horizontal">
+        <TextBlock Text="&#xE7F6;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource Lilac}" Margin="0,2,10,0"/>
+        <TextBlock Text="{DynamicResource UiSound}" Style="{StaticResource Title}"/>
+        <TextBlock Text="{DynamicResource UiToPhone}" Style="{StaticResource Hint}" Margin="13,4,0,0"/>
+       </StackPanel>
+       <CheckBox x:Name="Listen" HorizontalAlignment="Right" Click="ListenChanged" ToolTip="{DynamicResource UiListenTip}"/>
+       <local:LevelMeter x:Name="SystemMeter" Grid.Row="1" Height="11" Purple="True" VerticalAlignment="Center"/>
+       <ComboBox x:Name="Sources" Grid.Row="2" SelectionChanged="SourceChanged" ToolTip="{DynamicResource UiOutputTip}"/>
+       <TextBlock x:Name="SystemInfo" Grid.Row="3" Style="{StaticResource Hint}" Text="{DynamicResource UiSystem}" TextWrapping="Wrap"/>
+      </Grid>
+     </Border>
+    </Grid>
+   </Grid>
+   <Grid Grid.Row="2" Margin="26,0,22,0">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+     <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Sub}" Margin="0,1,8,0"/>
+     <TextBlock x:Name="Foot" Text="{DynamicResource UiNetwork}" Style="{StaticResource Hint}" MaxWidth="610" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <Button HorizontalAlignment="Right" Style="{StaticResource Plain}" Click="Reload" Content="{DynamicResource UiRefresh}" FontSize="13"/>
+   </Grid>
+   <Border Grid.RowSpan="3" x:Name="Overlay" Background="#BA090C14" Visibility="Collapsed">
+    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="#E0E2F8" BorderThickness="1">
+     <ScrollViewer MaxHeight="595" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource UiHelpTitle}" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,15"/>
+      <TextBlock TextWrapping="Wrap" LineHeight="23" FontSize="15">
+       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepOne}"/><Run Text="{DynamicResource UiHelpOne}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepTwo}"/><Run Text="{DynamicResource UiHelpTwo}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="#4744ED" Text="{DynamicResource UiStepThree}"/><Run Text="{DynamicResource UiHelpThree}"/><LineBreak/><LineBreak/>
+       <Run FontWeight="SemiBold" Foreground="#4744D6" Text="{DynamicResource UiStepFour}"/><Run Text="{DynamicResource UiHelpFour}"/>
+      </TextBlock>
+      <Button Content="{DynamicResource UiOk}" Click="Help" Background="{StaticResource Mint}" Foreground="#FFFFFF" Margin="0,23,0,0" Height="43"/>
+     </StackPanel>
+     </ScrollViewer>
+    </Border>
+   </Border>
+   <Border Grid.RowSpan="3" x:Name="ApoPanel" Background="#BA090C14" Visibility="Collapsed">
+    <Border Width="605" VerticalAlignment="Center" Style="{StaticResource Card}" Padding="30,26" BorderBrush="#E0E2F8" BorderThickness="1">
+     <ScrollViewer MaxHeight="595" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource UiEffect}" FontSize="22" FontWeight="SemiBold"/>
+      <Border Margin="0,18,0,16" Background="#F7F8FE" CornerRadius="12" Padding="16,12">
+       <StackPanel>
+        <TextBlock x:Name="ApoDevice" Foreground="{StaticResource Mint}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ApoState" TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource Hint}"/>
+       </StackPanel>
+      </Border>
+      <TextBlock TextWrapping="Wrap" LineHeight="22" Text="{DynamicResource UiEffectInfo}"/>
+      <Button Click="ManageApo" Content="{DynamicResource UiManage}" Margin="0,10,0,0" Foreground="{StaticResource Lilac}"/>
+      <Grid Margin="0,16,0,6">
+       <TextBlock Text="{DynamicResource UiInclude}" FontWeight="SemiBold"/>
+       <CheckBox x:Name="IncludeMic" HorizontalAlignment="Right" IsChecked="True" Click="EffectClick"/>
+      </Grid>
+      <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="#A03E23" LineHeight="21" Text="{DynamicResource UiWarning}"/>
+      <Grid Margin="0,14,0,6">
+       <TextBlock Text="{DynamicResource UiOther}" FontWeight="SemiBold"/>
+       <CheckBox x:Name="Apps" HorizontalAlignment="Right" Click="AppsClick"/>
+      </Grid>
+      <TextBlock TextWrapping="Wrap" FontSize="14" Style="{StaticResource Hint}" LineHeight="20" Text="{DynamicResource UiCable}"/>
+      <Button Content="{DynamicResource UiOk}" Click="ApoHelp" Background="{StaticResource Mint}" Foreground="#FFFFFF" Margin="0,22,0,0" Height="43"/>
+     </StackPanel>
+     </ScrollViewer>
+    </Border>
+   </Border>
+  </Grid>
+ </Viewbox>
+</Window>

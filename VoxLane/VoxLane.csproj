@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>VoxLane.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Company>VoxLane</Company>
+    <Description>VoxLane · Микрофон с Android для Windows</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);MIX_AUTOSTART</DefineConstants>
+    <NuGetAudit>false</NuGetAudit>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <PackageDownload Include="QRCoder" Version="[1.6.0]" />
+    <Reference Include="QRCoder"><HintPath>$(NuGetPackageRoot)/qrcoder/1.6.0/lib/net6.0/QRCoder.dll</HintPath></Reference>
+    <EmbeddedResource Include="Languages/*.json" WithCulture="false" /><EmbeddedResource Include="../licenses/*.txt" Link="Notices/%(Filename)%(Extension)" />
+    <Resource Include="VoxLane.ico"/><Resource Include="../Android/res/drawable-nodpi/studio_mic.png" Link="studio-mic.png"/>
+    <EmbeddedResource Include="../native/MixDeckMic.dll" LogicalName="MixDeckMic.dll" />
+    <EmbeddedResource Include="../VoxLane.apk" LogicalName="VoxLane.apk" Condition="Exists('../VoxLane.apk')" />
+    <InternalsVisibleTo Include="VoxChecks" />
+  </ItemGroup>
+</Project>
