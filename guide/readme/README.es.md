@@ -22,7 +22,7 @@ Los archivos de Windows no tienen firma digital. Compara el valor SHA-256 del ar
 
 ## Actualizaciones a partir de la versión 1.1
 
-Si usas la versión 1.0, descarga la 1.1.0 para Windows y Android desde la [página de versiones](https://github.com/CovERUshKA/VoxLane/releases) e instala ambas aplicaciones manualmente.
+Si usas la versión 1.0, descarga la última versión para Windows y Android desde la [página de versiones](https://github.com/CovERUshKA/VoxLane/releases/latest) e instala ambas aplicaciones manualmente.
 
 A partir de entonces, cada aplicación busca actualizaciones 15 segundos después de iniciarse y cada 6 horas mientras siga abierta. En el PC, haz clic en **Actualizar**. En Android, toca el número de versión debajo de **VoxLane**. Ahí puedes desactivar la búsqueda automática, comprobar si hay novedades e iniciar la descarga. Desconecta el móvil del PC antes de instalar y confirma la instalación en cada dispositivo.
 

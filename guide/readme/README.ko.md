@@ -22,7 +22,7 @@ Windows용 파일에는 디지털 서명이 없습니다. 내려받은 파일의
 
 ## 버전 1.1부터 앱 업데이트하기
 
-1.0을 사용 중이라면 [릴리스 페이지](https://github.com/CovERUshKA/VoxLane/releases)에서 Windows용과 Android용 1.1.0을 내려받아 두 앱을 모두 수동으로 설치하세요.
+1.0을 사용 중이라면 [릴리스 페이지](https://github.com/CovERUshKA/VoxLane/releases/latest)에서 Windows용과 Android용 최신 버전을 내려받아 두 앱을 모두 수동으로 설치하세요.
 
 이후 각 앱은 실행 15초 후에 업데이트를 확인하고, 앱이 열려 있는 동안 6시간마다 다시 확인합니다. PC에서는 **업데이트**를 클릭하고 Android에서는 **VoxLane** 아래의 버전 번호를 누르세요. 여기에서 자동 확인을 끄거나 직접 업데이트를 확인하고 다운로드할 수 있습니다. 설치하기 전에 휴대폰과 PC의 연결을 끊고 각 기기에서 설치를 승인하세요.
 

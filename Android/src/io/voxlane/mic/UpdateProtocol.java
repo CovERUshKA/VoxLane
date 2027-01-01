@@ -21,7 +21,7 @@ final class UpdateProtocol {
     static final int MAX_JSON = 1024 * 1024;
     private static final String PART = "(0|[1-9][0-9]{0,8})";
     private static final Pattern VERSION = Pattern.compile(PART + "\\." + PART + "\\." + PART);
-    private static final Pattern ROW = Pattern.compile("([a-fA-F0-9]{64})[ \\t]+\\*?([^\\r\\n]+)");
+    private static final Pattern HASH = Pattern.compile("[a-fA-F0-9]{64}");
 
     private UpdateProtocol() {}
 
@@ -46,14 +46,14 @@ final class UpdateProtocol {
 
     static final class Asset {
         final String url, hash;
-        final int size;
+        final long size;
 
         Asset(String url, long length, String digest, int max) throws Invalid {
-            require(length > 0 && length <= max);
+            if (length <= 0 || length > max) throw new Invalid();
             require(digest != null && digest.matches("sha256:[a-f0-9]{64}"));
             this.url = url;
             this.hash = digest.substring(7);
-            this.size = (int)length;
+            this.size = length;
         }
     }
 
@@ -90,14 +90,22 @@ final class UpdateProtocol {
         }
 
         void verifySums(byte[] data) throws Invalid {
+            require(data.length <= 64 * 1024);
             boolean found = false;
             String text = new String(data, StandardCharsets.UTF_8);
             for (String line : text.split("\\r?\\n")) {
                 if (line.isEmpty()) continue;
-                Matcher m = ROW.matcher(line);
-                require(m.matches());
-                if (APK.equals(m.group(2))) {
-                    require(!found && apk.hash.equalsIgnoreCase(m.group(1)));
+                // Parse the fixed-width digest, delimiter and optional binary marker once.
+                require(line.length() >= 66 && line.indexOf('\r') < 0);
+                String hash = line.substring(0, 64);
+                require(HASH.matcher(hash).matches());
+                int start = 64;
+                while (start < line.length() && (line.charAt(start) == ' ' || line.charAt(start) == '\t')) start++;
+                require(start > 64 && start < line.length());
+                if (line.charAt(start) == '*') start++;
+                require(start < line.length());
+                if (APK.equals(line.substring(start))) {
+                    require(!found && apk.hash.equalsIgnoreCase(hash));
                     found = true;
                 }
             }
@@ -130,7 +138,7 @@ final class UpdateProtocol {
     // Validate the actual data, even when the response has no Content-Length.
     static void copy(InputStream input, OutputStream output, Asset asset, long length, Progress progress)
             throws IOException {
-        int max = asset == null ? MAX_JSON : asset.size;
+        long max = asset == null ? MAX_JSON : asset.size;
         require(length == -1 || (length > 0 && length <= max && (asset == null || length == max)));
         MessageDigest sha;
         try {

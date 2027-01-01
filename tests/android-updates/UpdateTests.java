@@ -89,6 +89,15 @@ public final class UpdateTests {
             reject(() -> redirect(src, redirect));
         }
         release.verifySums(read(sums, release.sums, sums.length));
+        release.verifySums((hash.toUpperCase(java.util.Locale.ROOT) + "\t*" + APK + "\n").getBytes(StandardCharsets.UTF_8));
+        test(new Asset(URL + APK, 67108864L, digest, 67108864).size == 67108864L);
+        reject(() -> valid().asset(APK, "uploaded", URL + APK, Long.MIN_VALUE, digest));
+        reject(() -> valid().asset(APK, "uploaded", URL + APK, (long)Integer.MAX_VALUE + 1, digest));
+        reject(() -> release.verifySums(new byte[65537]));
+        for (String invalid : new String[]{hash + APK, hash + "  *", hash + "\t ", hash + "  \r" + APK,
+                hash + " ".repeat(60000), "g" + hash.substring(1) + "  " + APK}) {
+            reject(() -> release.verifySums((invalid + "\n" + line).getBytes(StandardCharsets.UTF_8)));
+        }
         test(Arrays.equals(DATA, read(DATA, release.apk, -1)));
         for (String bad : new String[]{line + line, line.replace(APK, "other.apk"), "bad entry\n" + line,
                 line.replace(hash, hash(sums)), "", line.replace(APK, "../" + APK)}) {

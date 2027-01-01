@@ -163,7 +163,7 @@ final class UpdateManager {
                 request.transfer(target.apk, stream, count -> {
                     synchronized (this) {
                         if (pending != request) throw new IOException();
-                        progress = (int)(100L * count / target.apk.size);
+                        progress = Math.toIntExact(100L * count / target.apk.size);
                     }
                 });
             }

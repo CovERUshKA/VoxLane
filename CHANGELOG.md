@@ -1,5 +1,10 @@
 # Releases
 
+## 1.1.1
+
+- Android keeps download sizes as 64-bit values and parses SHA-256 manifest entries in a single pass. Added tests for size limits, whitespace and incomplete entries.
+- Both Windows builds include the updated Android installer. The shared microphone and its settings are unchanged.
+
 ## 1.1.0
 
 - Automatic checks for stable releases on Windows and Android, manual refresh, download progress, cancellation and confirmed installation. The automatic check can be disabled independently on each device.

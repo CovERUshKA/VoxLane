@@ -22,7 +22,7 @@ Les fichiers Windows ne sont pas signés numériquement. Comparez l’empreinte 
 
 ## Mises à jour à partir de la version 1.1
 
-Si vous utilisez la version 1.0, téléchargez la 1.1.0 pour Windows et Android sur la [page des versions](https://github.com/CovERUshKA/VoxLane/releases) et installez les deux applications manuellement.
+Si vous utilisez la version 1.0, téléchargez la dernière version pour Windows et Android sur la [page des versions](https://github.com/CovERUshKA/VoxLane/releases/latest) et installez les deux applications manuellement.
 
 Chaque application recherche ensuite les mises à jour 15 secondes après le lancement, puis toutes les 6 heures tant qu’elle reste ouverte. Sur le PC, cliquez sur **Mises à jour**. Sur Android, touchez le numéro de version sous **VoxLane**. Vous pouvez y désactiver la recherche automatique, lancer une vérification et démarrer le téléchargement. Déconnectez le téléphone du PC avant l’installation, puis confirmez celle-ci sur chaque appareil.
 
